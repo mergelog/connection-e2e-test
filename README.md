@@ -4,26 +4,33 @@ Python版Playwright・pytest・pytest-xdistによる、UI/API/PostgreSQLのE2E�
 
 ## 実行
 
-Python 3.11、Node.js 22、Dockerを準備し、UI/API/E2Eの3リポジトリを同じ親ディレクトリに配置します。
+Python 3.11、Node.js 22、Dockerを準備し、UI/API/E2Eの3リポジトリを同じ親ディレクトリに配置します。以下はその親ディレクトリからの手順です。
 
 ```bash
+cd connection-e2e-test
 python3 -m venv .venv
 source .venv/bin/activate
 python scripts/run.py --mode parallel
+python scripts/run.py --skip-install --mode parallel --workers 4
+# 調査用の直列実行
 python scripts/run.py --skip-install --mode serial
 python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py::test_create_task
 ```
 
+- ローカルは隣接するUI・API・E2Eの作業ツリーを使います。未コミットの変更も対象で、clone/pullは行いません。
+- `--skip-install` はPythonパッケージ・Chromium・npmパッケージのインストールを省略します。ビルド・起動・テスト・後片付けは毎回実行します。
+- UIは本番ビルドを1回だけ行い、その成果物をAPIプロキシ付きサーバーで配信します。
+- 改善内容・比較結果・計測方法は[全体時間の改善](docs/e2e-performance.md)を参照してください。`artifacts/timings.json`で各段階と全体の秒数を確認できます。
 - 初回は依存関係・Chromium・npmパッケージも準備します。LinuxでChromiumのOS依存ライブラリがない場合は `python -m playwright install --with-deps chromium` も実行してください。
 - `--ui-dir` / `--api-dir` で隣接以外の配置を指定できます。
-- `--workers 2` で並列数を指定します。既定は2です。
+- `--workers 4` で並列数を指定します。既定はparallel・4 workersです。
 - 実行専用のPostgreSQLコンテナとAPI/UIを起動し、起動確認後にテストします。
 - PostgreSQLのバージョンは `runtime.json` に固定しています。
 - 結果は `artifacts/` に出力します。終了時は専用コンテナとプロセスを削除します。
 - 各fixtureはケース単位です。UUID付きプロジェクトを用意し、他テストと共有せず、teardownで専用プロジェクトのみ削除します。
 - ブラウザー/Playwright本体はpytestプラグインで共有しますが、コンテキストとページはケースごとに新しくなります。
 
-## 15ケース
+## 50ケース
 
 | ケース | 検証 |
 | --- | --- |
@@ -42,11 +49,48 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 | `test_sort_tasks` | タイトル順・作成順・優先度順 |
 | `test_persist_after_reload` | 再読み込み後の保存内容確認 |
 | `test_cancel_delete` | 削除キャンセルとDB保持 |
+| `test_task_name_required` | タスク名の空白入力を拒否しDB件数を保持 |
+| `test_cancel_create_task` | タスク作成をキャンセルし未保存を確認 |
+| `test_cancel_edit_task` | タスク編集をキャンセルしDB保持を確認 |
+| `test_close_editor_button` | 閉じるボタンで編集を破棄 |
+| `test_escape_dialog_restores_focus` | Escapeで閉じて呼び出し元へフォーカス復帰 |
+| `test_dialog_traps_keyboard_focus` | Tab・Shift+Tabのフォーカスをダイアログ内に保持 |
+| `test_editor_resets_draft` | 再度開いた新規フォームの下書き・初期値を確認 |
+| `test_clear_due_date` | 期限の設定・解除とDB保存 |
+| `test_combine_task_filters` | 検索・ステータス・優先度を組み合わせて絞り込み |
+| `test_reset_task_filters` | 絞り込みと並び順を一括リセット |
+| `test_search_case_insensitive` | 大文字・小文字を区別しない検索 |
+| `test_navigate_task_detail` | タスク一覧から詳細画面へ遷移し内容表示 |
+| `test_task_detail_reload` | タスク詳細URLの直接表示・再読み込み |
+| `test_task_detail_back` | タスク詳細から一覧へ戻る |
+| `test_missing_task` | 存在しないタスクのエラー・一覧への復帰 |
+| `test_missing_project` | 存在しないプロジェクトのエラー・一覧への復帰 |
+| `test_navigate_project_settings` | プロジェクト設定への遷移・既存値の表示 |
+| `test_rename_project` | プロジェクト名を更新し詳細・一覧・DBに反映 |
+| `test_update_project_description` | プロジェクト説明の保存・再読み込み・DB確認 |
+| `test_settings_name_required` | 設定画面の必須項目エラー・DB保持 |
+| `test_cancel_project_delete` | プロジェクト削除のキャンセル・フォーカス復帰 |
+| `test_delete_project_cascades` | プロジェクト削除でタスク・コメントもDBから削除 |
+| `test_settings_back_discards_changes` | 設定から戻り未保存の変更を破棄 |
+| `test_add_comment_persists` | コメント追加・入力欄クリア・DB保存・再読み込み |
+| `test_comment_required` | 空白コメントを拒否しDBに未保存 |
+| `test_delete_comment` | コメント削除の確認ダイアログとDB確認 |
+| `test_cancel_comment_delete` | コメント削除をキャンセルしDB保持 |
+| `test_comment_renders_plain_text` | コメントのHTMLを文字として表示しDB内容も確認 |
+| `test_task_detail_project_isolation` | 別プロジェクト経由のタスク・コメント取得/追加/削除を拒否 |
+| `test_scroll_last_task_edit` | 画面外の末尾タスクへ縦スクロールし編集・DB保存 |
+| `test_scroll_last_task_delete` | 画面外の末尾タスクへ縦スクロールし削除・DB確認 |
+| `test_scroll_to_page_top` | 長い一覧の末尾からページ先頭へ戻る |
+| `test_horizontal_scroll_mobile` | モバイル幅で表を横スクロールして編集・DB保存 |
+| `test_dialog_scroll_small_viewport` | 小さい画面のダイアログをスクロールして保存・背景位置保持 |
+| `test_comment_history_scroll` | コメント履歴を内側でスクロールしダイアログ終了後の位置・フォーカス保持 |
+
+長い一覧は各ケース専用の36タスク、コメント履歴は18コメントをfixtureで作成します。スクロール検証は固定時間のsleepを使わず、表示領域・スクロール位置・DB保存結果を確認します。終了後は `isolation.json` でプロジェクト・タスク・コメントがすべて0件か確認します。
 
 ## 共通ワークフロー
 
 - 必須inputs: `ui_ref`、`api_ref`、`e2e_ref`。
-- 任意inputs: `mode`（既定 `parallel`）、`test`（個別ノードID）。
+- 任意inputs: `mode`（既定 `parallel`）、`workers`（既定4）、`test`（個別ノードID）。
 - 任意secret: `REPOS_READ_TOKEN`（別の非公開リポジトリを読む場合）。
 - checkoutは取得元リポジトリを3つとも明示します。
 - UI/API側では `main` 向けPRの作成・更新時に実行し、起動元はPRの変更をマージ先へ仮に取り込んだコミット、相手側は取得時点の最新 `main` を使用します。
@@ -59,4 +103,4 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 
 UI・APIリポジトリの `main` では、GitHub Actionsの `e2e / e2e` を必須チェックにし、マージ先の最新状態での成功を管理者にも要求しています。同じリポジトリ内の非Draft PRは、自動マージのworkflowで設定され、必須E2Eの成功後にマージコミットで取り込まれます。Draftはレビュー準備完了後に設定し、forkからのPRはメンテナーが対応します。
 
-このE2EリポジトリのPRには、この自動マージ設定を適用していません。ここでの共通workflowはUI・API側から呼び出されます。
+このE2EリポジトリのPRには、自動マージ設定を適用していません。PRと手動実行では `Verify shared E2E` が、この変更のE2Eと最新mainのUI/APIを4並列で検証します。共通workflowはUI・API側からも呼び出されます。

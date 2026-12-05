@@ -1,0 +1,31 @@
+name: Verify shared E2E
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      ui_ref:
+        description: UI branch, tag or SHA
+        type: string
+        default: main
+      api_ref:
+        description: API branch, tag or SHA
+        type: string
+        default: main
+permissions:
+  contents: read
+concurrency:
+  group: shared-e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+    with:
+      ui_ref: ${{ inputs.ui_ref || 'main' }}
+      api_ref: ${{ inputs.api_ref || 'main' }}
+      e2e_ref: ${{ github.sha }}
+      mode: parallel
+      workers: 4
+    secrets:
+      REPOS_READ_TOKEN: ${{ secrets.REPOS_READ_TOKEN }}
