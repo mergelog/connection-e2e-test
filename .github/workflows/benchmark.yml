@@ -1,0 +1,102 @@
+name: Benchmark E2E worker counts
+on:
+  push:
+    branches: [bench/e2e-workers-1-9]
+    paths:
+      - .github/workflows/benchmark.yml
+      - scripts/benchmark.py
+  workflow_dispatch:
+    inputs:
+      ui_ref:
+        description: UI commit to benchmark
+        type: string
+        default: fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20
+      api_ref:
+        description: API commit to benchmark
+        type: string
+        default: a04cc5feb79a4b78add4425b048029bfa0f54e7e
+      e2e_ref:
+        description: E2E commit to benchmark
+        type: string
+        default: a01313031cfc86179a7f70c2c8e271222d461267
+permissions:
+  contents: read
+concurrency:
+  group: benchmark-workers-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout benchmark tools
+        uses: actions/checkout@v6
+        with:
+          path: benchmark-tools
+          persist-credentials: false
+      - name: Checkout UI
+        uses: actions/checkout@v6
+        with:
+          repository: mergelog/connection-e2e-angular
+          ref: ${{ inputs.ui_ref || 'fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20' }}
+          path: connection-e2e-angular
+          persist-credentials: false
+      - name: Checkout API
+        uses: actions/checkout@v6
+        with:
+          repository: mergelog/connection-e2e-python
+          ref: ${{ inputs.api_ref || 'a04cc5feb79a4b78add4425b048029bfa0f54e7e' }}
+          path: connection-e2e-python
+          persist-credentials: false
+      - name: Checkout E2E
+        uses: actions/checkout@v6
+        with:
+          repository: mergelog/connection-e2e-test
+          ref: ${{ inputs.e2e_ref || 'a01313031cfc86179a7f70c2c8e271222d461267' }}
+          path: connection-e2e-test
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.0'
+          cache: npm
+          cache-dependency-path: connection-e2e-angular/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11.8'
+          cache: pip
+          cache-dependency-path: |
+            connection-e2e-python/requirements.txt
+            connection-e2e-test/requirements.txt
+      - name: Cache Chromium
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('connection-e2e-test/requirements.txt') }}
+      - name: Cache Angular compilation
+        uses: actions/cache@v5
+        with:
+          path: connection-e2e-angular/.angular/cache
+          key: angular-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('connection-e2e-angular/package-lock.json', 'connection-e2e-angular/angular.json') }}
+      - name: Install dependencies
+        run: python connection-e2e-test/scripts/install.py --with-deps
+      - name: Benchmark 1 through 9 workers with three repetitions
+        run: >-
+          python -u benchmark-tools/scripts/benchmark.py
+          --workspace "$GITHUB_WORKSPACE"
+          --output "$GITHUB_WORKSPACE/benchmark-results"
+          --workers 1 2 3 4 5 6 7 8 9 --repeats 3
+      - name: Write benchmark summary
+        if: always()
+        shell: bash
+        run: |
+          if [ -f benchmark-results/summary.md ]; then
+            cat benchmark-results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload measurements and per-run evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-workers-1-9-${{ github.run_id }}-${{ github.run_attempt }}
+          path: benchmark-results/
+          if-no-files-found: error
+          retention-days: 30

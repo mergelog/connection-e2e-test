@@ -1,0 +1,281 @@
+{
+  "started_at_utc": "2026-12-05T15:06:06.041777+00:00",
+  "python": "3.11.8 (main, Dec  5 2026, 23:59:56) [GCC 11.4.0]",
+  "python_executable": "/home/mtrysd/work-e2e-connect/connection-e2e-test/.venv/bin/python",
+  "node": "v22.22.0",
+  "npm": "10.9.4",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "cpu_affinity_count": 8,
+  "lscpu": {
+    "lscpu": [
+      {
+        "field": "Architecture:",
+        "data": "x86_64"
+      },
+      {
+        "field": "CPU op-mode(s):",
+        "data": "32-bit, 64-bit"
+      },
+      {
+        "field": "Address sizes:",
+        "data": "39 bits physical, 48 bits virtual"
+      },
+      {
+        "field": "Byte Order:",
+        "data": "Little Endian"
+      },
+      {
+        "field": "CPU(s):",
+        "data": "8"
+      },
+      {
+        "field": "On-line CPU(s) list:",
+        "data": "0-7"
+      },
+      {
+        "field": "Vendor ID:",
+        "data": "GenuineIntel"
+      },
+      {
+        "field": "Model name:",
+        "data": "Intel(R) Core(TM) i7-14700F"
+      },
+      {
+        "field": "CPU family:",
+        "data": "6"
+      },
+      {
+        "field": "Model:",
+        "data": "183"
+      },
+      {
+        "field": "Thread(s) per core:",
+        "data": "2"
+      },
+      {
+        "field": "Core(s) per socket:",
+        "data": "4"
+      },
+      {
+        "field": "Socket(s):",
+        "data": "1"
+      },
+      {
+        "field": "Stepping:",
+        "data": "1"
+      },
+      {
+        "field": "BogoMIPS:",
+        "data": "4223.99"
+      },
+      {
+        "field": "Flags:",
+        "data": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb sha_ni xsaveopt xsavec xgetbv1 xsaves avx_vnni vnmi umip waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize flush_l1d arch_capabilities"
+      },
+      {
+        "field": "Virtualization:",
+        "data": "VT-x"
+      },
+      {
+        "field": "Hypervisor vendor:",
+        "data": "Microsoft"
+      },
+      {
+        "field": "Virtualization type:",
+        "data": "full"
+      },
+      {
+        "field": "L1d cache:",
+        "data": "192 KiB (4 instances)"
+      },
+      {
+        "field": "L1i cache:",
+        "data": "128 KiB (4 instances)"
+      },
+      {
+        "field": "L2 cache:",
+        "data": "8 MiB (4 instances)"
+      },
+      {
+        "field": "L3 cache:",
+        "data": "33 MiB (1 instance)"
+      },
+      {
+        "field": "NUMA node(s):",
+        "data": "1"
+      },
+      {
+        "field": "NUMA node0 CPU(s):",
+        "data": "0-7"
+      },
+      {
+        "field": "Vulnerability Gather data sampling:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Itlb multihit:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability L1tf:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Mds:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Meltdown:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Mmio stale data:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Reg file data sampling:",
+        "data": "Mitigation; Clear Register File"
+      },
+      {
+        "field": "Vulnerability Retbleed:",
+        "data": "Mitigation; Enhanced IBRS"
+      },
+      {
+        "field": "Vulnerability Spec rstack overflow:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Spec store bypass:",
+        "data": "Mitigation; Speculative Store Bypass disabled via prctl"
+      },
+      {
+        "field": "Vulnerability Spectre v1:",
+        "data": "Mitigation; usercopy/swapgs barriers and __user pointer sanitization"
+      },
+      {
+        "field": "Vulnerability Spectre v2:",
+        "data": "Mitigation; Enhanced / Automatic IBRS; IBPB conditional; RSB filling; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S"
+      },
+      {
+        "field": "Vulnerability Srbds:",
+        "data": "Not affected"
+      },
+      {
+        "field": "Vulnerability Tsx async abort:",
+        "data": "Not affected"
+      }
+    ]
+  },
+  "memory": "total        used        free      shared  buff/cache   available\nMem:     49459425280  1800933376 43119968256     3313664  4538523648 47141421056\nSwap:     1073741824           0  1073741824",
+  "commits": {
+    "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+    "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+    "e2e": "a01313031cfc86179a7f70c2c8e271222d461267"
+  },
+  "docker": "Client: Docker Engine - Community\n Version:           28.3.3\n API version:       1.51\n Go version:        go1.24.5\n Git commit:        980b856\n Built:             Fri Jul 25 11:34:04 2025\n OS/Arch:           linux/amd64\n Context:           default\n\nServer: Docker Engine - Community\n Engine:\n  Version:          28.3.3\n  API version:      1.51 (minimum version 1.24)\n  Go version:       go1.24.5\n  Git commit:       bea959c\n  Built:            Fri Jul 25 11:34:04 2025\n  OS/Arch:          linux/amd64\n  Experimental:     false\n containerd:\n  Version:          1.7.27\n  GitCommit:        05044ec0a9a75232cad458027ca83437aae3f4da\n runc:\n  Version:          1.2.5\n  GitCommit:        v1.2.5-0-g59923ef\n docker-init:\n  Version:          0.19.0\n  GitCommit:        de40ad0",
+  "postgres_image": "postgres:18.7",
+  "postgres_digests": [
+    "postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+  ],
+  "packages": [
+    "annotated-doc==0.0.7",
+    "annotated-types==0.8.0",
+    "anyio==4.16.0",
+    "certifi==2026.11.20",
+    "charset-normalizer==3.5.3",
+    "click==8.5.1",
+    "execnet==2.1.2",
+    "fastapi==0.135.2",
+    "greenlet==3.5.6",
+    "h11==0.16.0",
+    "httpcore==1.0.9",
+    "httpx==0.28.1",
+    "idna==3.21",
+    "iniconfig==2.3.1",
+    "packaging==26.4",
+    "playwright==1.58.0",
+    "pluggy==1.7.0",
+    "psycopg==3.3.3",
+    "psycopg-binary==3.3.3",
+    "pydantic==2.14.4",
+    "pydantic_core==2.50.5",
+    "pyee==13.0.1",
+    "Pygments==2.21.0",
+    "pytest==9.0.2",
+    "pytest-base-url==2.1.0",
+    "pytest-playwright==0.7.2",
+    "pytest-xdist==3.8.0",
+    "python-slugify==8.0.4",
+    "PyYAML==6.0.3",
+    "requests==2.34.2",
+    "starlette==1.10.0",
+    "text-unidecode==1.3",
+    "typing-inspection==0.4.5",
+    "typing_extensions==4.16.0",
+    "urllib3==2.8.0",
+    "uvicorn==0.42.0"
+  ],
+  "environment": {
+    "CI": null,
+    "NODE_OPTIONS": null,
+    "NG_BUILD_MAX_WORKERS": null,
+    "PYTEST_ADDOPTS": null,
+    "PYTEST_PLUGINS": null
+  },
+  "warmup": {
+    "workers": 7,
+    "excluded_from_summary": true
+  },
+  "measurement_order": [
+    {
+      "workers": 5,
+      "repeat": 1
+    },
+    {
+      "workers": 6,
+      "repeat": 1
+    },
+    {
+      "workers": 7,
+      "repeat": 1
+    },
+    {
+      "workers": 6,
+      "repeat": 2
+    },
+    {
+      "workers": 7,
+      "repeat": 2
+    },
+    {
+      "workers": 5,
+      "repeat": 2
+    },
+    {
+      "workers": 7,
+      "repeat": 3
+    },
+    {
+      "workers": 5,
+      "repeat": 3
+    },
+    {
+      "workers": 6,
+      "repeat": 3
+    }
+  ],
+  "method": "Sequential full-stack runs; installed dependencies; warm Angular cache; fresh DB/API/UI per run; xdist worksteal even for workers=1; retain artifacts after every run; validate all 50 cases and empty DB.",
+  "baseline_environment_file": "/home/mtrysd/work-e2e-connect/benchmarks/workers-1-4/environment.json",
+  "baseline_environment_matches": [
+    "commits",
+    "node",
+    "npm",
+    "python",
+    "python_executable",
+    "platform",
+    "cpu_affinity_count",
+    "postgres_digests",
+    "packages",
+    "environment"
+  ]
+}

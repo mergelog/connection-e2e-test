@@ -20,6 +20,7 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 - ローカルは隣接するUI・API・E2Eの作業ツリーを使います。未コミットの変更も対象で、clone/pullは行いません。
 - `--skip-install` はPythonパッケージ・Chromium・npmパッケージのインストールを省略します。ビルド・起動・テスト・後片付けは毎回実行します。
 - UIは本番ビルドを1回だけ行い、その成果物をAPIプロキシ付きサーバーで配信します。
+- 1〜9並列の各3回の記録と再実行方法は[並列数別ベンチマーク](docs/e2e-worker-benchmark.md)を参照してください。
 - 改善内容・比較結果・計測方法は[全体時間の改善](docs/e2e-performance.md)を参照してください。`artifacts/timings.json`で各段階と全体の秒数を確認できます。
 - 初回は依存関係・Chromium・npmパッケージも準備します。LinuxでChromiumのOS依存ライブラリがない場合は `python -m playwright install --with-deps chromium` も実行してください。
 - `--ui-dir` / `--api-dir` で隣接以外の配置を指定できます。
