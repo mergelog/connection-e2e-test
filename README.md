@@ -160,3 +160,16 @@ UI/APIの手動workflowの`e2e_ref`はrunnerコードを指定し、共通workfl
 共通workflowの任意入力 `workload=all/slow/instant` と `case_timeout` にも対応します。**Verify shared E2E** の手動実行ではworkloadを選択できます。UI/APIからの通常実行とPR/mainの検証は引き続きallです。
 
 [追加100件の内訳・敵対レビュー・修正前後のベンチマーク](docs/e2e-mixed-workloads-review.md)を参照してください。
+
+## E2E実装の失敗観点
+
+[抽象観点→実験機能→E2E→解決・事前注意](docs/e2e-failure-scenarios.md)に、今回の高度なタスク作業画面と失敗観点を記録しています。`tests/test_workbench.py` は実API/DBを使い、応答の配信順、時計、画面・contextを制御します。通常の全件実行に含まれます。
+
+```bash
+# 追加画面の検証に絞る（受け入れ判定は全件で行う）
+PYTEST_ADDOPTS=tests/test_workbench.py .venv/bin/python scripts/run.py --skip-install --workers 4
+# 別UI worktreeに故意の不具合を入れ、テストの検出力を確認
+.venv/bin/python scripts/probe_failure_scenarios.py --output artifacts/failure-probes-new
+```
+
+probeは狙ったassertion失敗を期待し、build/setup/timeout失敗を検出成功に数えません。正常なアプリの受け入れ結果とは別に記録します。
