@@ -75,11 +75,11 @@ fixtureはすべてケース単位のままで、プロジェクト・タスク�
 | API PR | [実行ログ](https://github.com/mergelog/connection-e2e-python/actions/runs/47513857465) | 4 | 18.020秒 | 27.630秒 | 81秒 | 50/50成功・DB残件数0 |
 | 共通E2E再実行（Chromium復元あり） | [実行ログ](https://github.com/mergelog/connection-e2e-test/actions/runs/47513654190/attempts/2) | 4 | 16.135秒 | 23.258秒 | 84秒 | 50/50成功・DB残件数0 |
 
-この実行はChromium・Angularのキャッシュミスでも成功し、終了後にキャッシュを保存した。CIジョブ全体はジョブのstarted_atからcompleted_atまでで、キュー待ちは含めない。旧15ケースのCI時間との改善率や、異なるPCとの速度比は算出しない。
+共通E2E PRの初回はChromium・Angularのキャッシュ未復元でも成功し、終了後にChromiumを保存した。Angularの保存確認は、後述のUI PR #6で行った。CIジョブ全体はジョブのstarted_atからcompleted_atまでで、キュー待ちは含めない。旧15ケースのCI時間との改善率や、異なるPCとの速度比は算出しない。
 
 Chromiumのキャッシュ復元はログで確認できたが、再実行のジョブ全体は57秒から84秒となった。checkout・依存関係導入なども遅く、キャッシュ単独の短縮効果はこの単発比較では確認できない。Angularは初回確認時にCIの既定設定で無効だったため、environment: allを追加してCIで再確認した。
 
-Angularの設定は [UI PR #6](https://github.com/mergelog/connection-e2e-angular/pull/6) でmainへ反映した。[CI実行](https://github.com/mergelog/connection-e2e-angular/actions/runs/47514266159/attempts/1)は50/50・4 workersで成功し、Angular/Chromiumの両方のキャッシュ保存を確認した。キャッシュ復元の再確認ログは[同じ実行のattempt 2](https://github.com/mergelog/connection-e2e-angular/actions/runs/47514266159/attempts/2)を参照する。
+Angularの設定は [UI PR #6](https://github.com/mergelog/connection-e2e-angular/pull/6) でmainへ反映した。[CI実行](https://github.com/mergelog/connection-e2e-angular/actions/runs/47514266159/attempts/1)は50/50・4 workersで成功し、Angular/Chromiumの両方のキャッシュ保存を確認した。[同じ実行のattempt 2](https://github.com/mergelog/connection-e2e-angular/actions/runs/47514266159/attempts/2)ではAngular/Chromium両方のキャッシュヒットと復元後の50/50成功を確認した。
 
 ## 追加の動作確認
 
