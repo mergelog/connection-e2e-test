@@ -30,6 +30,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      - name: Validate execution options before checkout and installation
+        id: options
+        env:
+          E2E_MODE: ${{ inputs.mode }}
+          E2E_WORKERS: ${{ inputs.workers }}
+          E2E_TEST: ${{ inputs.test }}
+        shell: python
+        run: |
+          import math, os, re
+          mode, test = os.environ['E2E_MODE'], os.environ['E2E_TEST']
+          workers = float(os.environ['E2E_WORKERS'])
+          if not math.isfinite(workers) or not workers.is_integer() or workers < 1:
+              raise SystemExit('workers must be a finite positive integer')
+          if mode not in ['parallel', 'serial', 'individual']:
+              raise SystemExit('invalid E2E mode')
+          if mode == 'individual' and not test:
+              raise SystemExit('individual mode requires a test node ID')
+          if test and not re.fullmatch(r'tests/[A-Za-z0-9_/-]+\.py::[A-Za-z0-9_]+(?:\[[^\]\r\n]+\])?', test):
+              raise SystemExit('test must be a node ID under tests/')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'workers={int(workers)}\n')
       - name: Checkout UI
         uses: actions/checkout@v6
         with:
@@ -75,13 +96,21 @@ jobs:
         uses: actions/cache@v5
         with:
           path: connection-e2e-angular/.angular/cache
-          key: angular-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('connection-e2e-angular/package-lock.json', 'connection-e2e-angular/angular.json') }}
+          key: angular-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('connection-e2e-angular/package-lock.json', 'connection-e2e-angular/angular.json') }}-${{ hashFiles('connection-e2e-angular/src/**', 'connection-e2e-angular/public/**', 'connection-e2e-angular/tsconfig*.json') }}
+          restore-keys: |
+            angular-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('connection-e2e-angular/package-lock.json', 'connection-e2e-angular/angular.json') }}-
+      - name: Verify runner infrastructure before installing dependencies
+        shell: bash
+        run: |
+          if [ -d connection-e2e-test/scripts/tests ]; then
+            python -m unittest discover -s connection-e2e-test/scripts/tests -v
+          fi
       - name: Install dependencies concurrently
         run: python connection-e2e-test/scripts/install.py --with-deps
       - name: Run isolated full stack E2E
         env:
           E2E_MODE: ${{ inputs.mode }}
-          E2E_WORKERS: ${{ inputs.workers }}
+          E2E_WORKERS: ${{ steps.options.outputs.workers }}
           E2E_TEST: ${{ inputs.test }}
         run: python connection-e2e-test/scripts/run.py --skip-install --mode "$E2E_MODE" --workers "$E2E_WORKERS" --test "$E2E_TEST"
       - name: Record tested commits
