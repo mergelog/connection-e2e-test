@@ -14,7 +14,9 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
+import traceback
 from urllib.request import urlopen
 from uuid import uuid4
 
@@ -52,6 +54,54 @@ def free_port():
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         return sock.getsockname()[1]
+
+
+def stop_process(process, timeout=5):
+    """Stop the owned process group, including children of an exited leader."""
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        process.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        pass
+    finally:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait(timeout=timeout)
+
+
+def cleanup_resources(processes, logs, container, artifacts, database_started):
+    errors = []
+    for process in reversed(processes):
+        try:
+            stop_process(process)
+        except Exception as error:
+            errors.append(f'Process {process.pid}: {error}')
+    for log in logs:
+        try:
+            log.close()
+        except OSError as error:
+            errors.append(f'Log: {error}')
+    # Try removal even if docker run was interrupted before returning its ID.
+    try:
+        with (artifacts / 'postgres.log').open('w') as log:
+            subprocess.run(['docker', 'logs', container], stdout=log,
+                           stderr=subprocess.STDOUT, timeout=5)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        if database_started:
+            errors.append(f'Database logs: {error}')
+    try:
+        result = subprocess.run(['docker', 'rm', '-f', container], timeout=10,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if database_started and result.returncode:
+            errors.append(f'Could not remove owned container: {container}')
+    except (OSError, subprocess.TimeoutExpired) as error:
+        errors.append(f'Database cleanup: {error}')
+    return errors
 
 
 def wait_http(url, process, timeout=180):
@@ -109,6 +159,8 @@ def main():
             print(f'[e2e] {name}: {elapsed:.3f}s', flush=True)
 
     processes, logs = [], []
+    stop = threading.Event()
+    database_started = False
     container = f'connection-e2e-{uuid4().hex[:12]}'
     image = json.loads((ROOT / 'runtime.json').read_text())['postgres_image']
     api_port, ui_port = free_port(), free_port()
@@ -122,18 +174,22 @@ def main():
         raise KeyboardInterrupt
 
     def start_db():
+        nonlocal database_started
         with stage('database_start'):
             subprocess.run(['docker', 'run', '--rm', '-d', '--name', container,
                             '-e', 'POSTGRES_USER=e2e', '-e', 'POSTGRES_PASSWORD=e2e',
                             '-e', 'POSTGRES_DB=connection_e2e', '-p', '127.0.0.1::5432', image], check=True)
+            database_started = True
             mapping = subprocess.check_output(['docker', 'port', container, '5432/tcp'], text=True).strip()
             for _ in range(90):
+                if stop.is_set():
+                    raise RuntimeError('Database startup cancelled')
                 ready = subprocess.run(['docker', 'exec', container, 'pg_isready', '-h', '127.0.0.1',
                                         '-U', 'e2e', '-d', 'connection_e2e'],
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 if ready.returncode == 0:
                     return f"postgresql://e2e:e2e@127.0.0.1:{mapping.rsplit(':', 1)[1]}/connection_e2e"
-                time.sleep(1)
+                stop.wait(0.2)
             raise RuntimeError('PostgreSQL did not become ready')
 
     def spawn(name, command, directory):
@@ -159,20 +215,24 @@ def main():
                              '--ui-dir', str(ui), '--api-dir', str(api)], ROOT)
         with ThreadPoolExecutor(max_workers=2) as executor:
             database = executor.submit(start_db)
-            with stage('ui_build'):
-                run_command(['npm', 'run', 'build'], ui)
-            # No development server/rebuild: use the production files built above.
-            ui_process = spawn('ui', [sys.executable, str(ROOT / 'scripts/serve_ui.py'),
-                                     '--directory', str(ui / 'dist/connection-e2e-angular/browser'),
-                                     '--api-target', env['API_URL'], '--port', str(ui_port)], ui)
-            env['DATABASE_URL'] = database.result()
-            api_process = spawn('api', [sys.executable, '-m', 'uvicorn', 'app.main:app',
-                                       '--host', '127.0.0.1', '--port', str(api_port)], api)
-            with stage('server_ready'):
-                waiting = [executor.submit(wait_http, env['BASE_URL'], ui_process),
-                           executor.submit(wait_http, env['API_URL'] + '/api/health', api_process)]
-                for ready in waiting:
-                    ready.result()
+            try:
+                with stage('ui_build'):
+                    run_command(['npm', 'run', 'build'], ui)
+                # No development server/rebuild: use the production files built above.
+                ui_process = spawn('ui', [sys.executable, str(ROOT / 'scripts/serve_ui.py'),
+                                         '--directory', str(ui / 'dist/connection-e2e-angular/browser'),
+                                         '--api-target', env['API_URL'], '--port', str(ui_port)], ui)
+                env['DATABASE_URL'] = database.result()
+                api_process = spawn('api', [sys.executable, '-m', 'uvicorn', 'app.main:app',
+                                           '--host', '127.0.0.1', '--port', str(api_port)], api)
+                with stage('server_ready'):
+                    waiting = [executor.submit(wait_http, env['BASE_URL'], ui_process),
+                               executor.submit(wait_http, env['API_URL'] + '/api/health', api_process)]
+                    for ready in waiting:
+                        ready.result()
+            except BaseException:
+                stop.set()
+                raise
         versions = {}
         for name, directory in [('ui', ui), ('api', api), ('e2e', ROOT)]:
             versions[name] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=directory, text=True).strip()
@@ -199,26 +259,22 @@ def main():
             (artifacts / 'isolation.json').write_text(json.dumps(result, indent=2) + '\n')
             if any(counts.values()):
                 raise RuntimeError('Test fixtures left data behind; see artifacts/isolation.json')
-    except (subprocess.CalledProcessError, RuntimeError, OSError) as exc:
-        print(str(exc), file=sys.stderr)
+    except Exception as exc:
+        traceback.print_exc()
+        timing['error'] = f'{type(exc).__name__}: {exc}'
         code = 1
     except KeyboardInterrupt:
         code = 130
     finally:
+        stop.set()
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
         with stage('cleanup'):
-            for process in reversed(processes):
-                if process.poll() is None:
-                    os.killpg(process.pid, signal.SIGTERM)
-                    try:
-                        process.wait(timeout=10)
-                    except subprocess.TimeoutExpired:
-                        os.killpg(process.pid, signal.SIGKILL)
-                        process.wait()
-            for log in logs:
-                log.close()
-            with (artifacts / 'postgres.log').open('w') as log:
-                subprocess.run(['docker', 'logs', container], stdout=log, stderr=subprocess.STDOUT)
-            subprocess.run(['docker', 'rm', '-f', container], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            errors = cleanup_resources(processes, logs, container, artifacts, database_started)
+            if errors:
+                timing['cleanup_errors'] = errors
+                print('\n'.join(errors), file=sys.stderr)
+                code = code or 1
         timing['total_seconds'] = round(time.perf_counter() - start, 3)
         timing['exit_code'] = code
         (artifacts / 'timings.json').write_text(json.dumps(timing, indent=2) + '\n')

@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 SPEC = importlib.util.spec_from_file_location('runner', Path(__file__).parents[1] / 'run.py')
 runner = importlib.util.module_from_spec(SPEC)
@@ -34,6 +34,32 @@ class PreflightTests(unittest.TestCase):
                  patch.object(runner.subprocess, 'run', side_effect=subprocess.TimeoutExpired('docker', 15)):
                 with self.assertRaisesRegex(RuntimeError, 'start Docker'):
                     runner.preflight(ui, api, False)
+
+
+class CleanupTests(unittest.TestCase):
+    def test_exited_leader_still_has_its_process_group_stopped(self):
+        process = Mock(pid=123456)
+        process.poll.return_value = 0
+        with patch.object(runner.os, 'killpg') as kill:
+            runner.stop_process(process)
+        self.assertEqual([call.args[1] for call in kill.call_args_list],
+                         [runner.signal.SIGTERM, runner.signal.SIGKILL])
+
+    def test_log_timeout_does_not_prevent_container_removal(self):
+        with tempfile.TemporaryDirectory() as temp, \
+             patch.object(runner.subprocess, 'run', side_effect=[
+                 subprocess.TimeoutExpired('logs', 5), Mock(returncode=0)]) as run:
+            errors = runner.cleanup_resources([], [], 'owned', Path(temp), True)
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(run.call_args_list[-1].args[0], ['docker', 'rm', '-f', 'owned'])
+
+    def test_one_bad_process_does_not_skip_remaining_cleanup(self):
+        with tempfile.TemporaryDirectory() as temp, \
+             patch.object(runner, 'stop_process', side_effect=[OSError('gone'), None]) as stop, \
+             patch.object(runner.subprocess, 'run', return_value=Mock(returncode=0)):
+            errors = runner.cleanup_resources([Mock(pid=1), Mock(pid=2)], [], 'owned', Path(temp), True)
+        self.assertEqual(stop.call_count, 2)
+        self.assertEqual(len(errors), 1)
 
 
 if __name__ == '__main__':
