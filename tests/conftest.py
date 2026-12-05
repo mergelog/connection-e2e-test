@@ -22,15 +22,12 @@ def db():
 
 
 @pytest.fixture
-def sandbox(api):
+def sandbox(db):
     prefix = f"e2e-{uuid4().hex}-"
     yield prefix
-    response = api.get("/api/projects")
-    response.raise_for_status()
-    for project in response.json():
-        if project["name"].startswith(prefix):
-            response = api.delete(f"/api/projects/{project['id']}")
-            response.raise_for_status()
+    # This generated prefix contains no LIKE wildcards. Cleanup must work even
+    # when the API under test has failed; foreign keys remove dependent rows.
+    db.execute("DELETE FROM projects WHERE name LIKE %s", (prefix + "%",))
 
 
 @pytest.fixture

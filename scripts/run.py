@@ -43,7 +43,7 @@ def workspace_lock(path):
 
 def lock_path(directory):
     path = subprocess.check_output(['git', 'rev-parse', '--git-path', 'e2e-run.lock'],
-                                   cwd=directory, text=True).strip()
+                                   cwd=directory, text=True, timeout=15).strip()
     return directory / path
 
 
@@ -209,7 +209,7 @@ def main():
             for directory in sorted({ROOT, ui}, key=str):
                 locks.enter_context(workspace_lock(lock_path(directory)))
             return execute(args, ui, api, start, preflight_seconds)
-    except (RuntimeError, OSError) as error:
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
         parser.error(str(error))
 
 
@@ -247,6 +247,8 @@ def execute(args, ui, api, start, preflight_seconds):
         ui_port = free_port()
     env = os.environ.copy()
     env.update(API_URL=f'http://127.0.0.1:{api_port}', BASE_URL=f'http://127.0.0.1:{ui_port}')
+    timing['resources'] = {'postgres_container': container, 'api_url': env['API_URL'],
+                           'ui_url': env['BASE_URL']}
     code = 1
     directories = {'ui': ui, 'api': api, 'e2e': ROOT}
     versions = {}
@@ -348,6 +350,8 @@ def execute(args, ui, api, start, preflight_seconds):
                    '--output', str(artifacts / 'playwright'), '--durations=10']
         if args.mode == 'parallel':
             command += ['-n', str(args.workers), '--dist', 'worksteal']
+        else:
+            command += ['-n', '0']
         command += selection_args(args)
         if args.fail_fast:
             command.append('--maxfail=1')
@@ -377,6 +381,13 @@ def execute(args, ui, api, start, preflight_seconds):
         stop.set()
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         signal.signal(signal.SIGINT, signal.SIG_IGN)
+        with stage('cleanup'):
+            errors = cleanup_resources(processes, logs, container, artifacts, database_started,
+                                       remove_database=database_attempted)
+            if errors:
+                timing['cleanup_errors'] = errors
+                print('\n'.join(errors), file=sys.stderr)
+                code = code or 1
         if versions:
             try:
                 versions['worktrees_end'] = {name: snapshot(directory)
@@ -388,13 +399,6 @@ def execute(args, ui, api, start, preflight_seconds):
                 (artifacts / 'versions.json').write_text(json.dumps(versions, indent=2) + '\n')
             except Exception as error:
                 timing['provenance_error'] = str(error)
-                code = code or 1
-        with stage('cleanup'):
-            errors = cleanup_resources(processes, logs, container, artifacts, database_started,
-                                       remove_database=database_attempted)
-            if errors:
-                timing['cleanup_errors'] = errors
-                print('\n'.join(errors), file=sys.stderr)
                 code = code or 1
         timing['total_seconds'] = round(time.perf_counter() - start, 3)
         timing['exit_code'] = code

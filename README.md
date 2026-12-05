@@ -29,6 +29,7 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 - PostgreSQLのバージョンは `runtime.json` に固定しています。
 - 結果は `artifacts/` に出力します。終了時は専用コンテナとプロセスを削除します。
 - 各fixtureはケース単位です。UUID付きプロジェクトを用意し、他テストと共有せず、teardownで専用プロジェクトのみ削除します。
+- teardownは専用DBへ直接接続して行い、API障害時にも後片付けできます。UI/API操作そのものの検証内容は維持しています。
 - ブラウザー/Playwright本体はpytestプラグインで共有しますが、コンテキストとページはケースごとに新しくなります。
 
 ## 50ケース
@@ -98,6 +99,7 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 - 呼び出し元の共通ワークフローは `uses: mergelog/connection-e2e-test/.github/workflows/e2e.yml@main`、E2Eコードは `e2e_ref: main` で最新 `main` に追従します。
 - 実際に取得した3リポジトリのSHAは実行サマリーと `artifacts/versions.json` に記録します。
 - 結果は呼び出し元リポジトリのActions画面に表示されます。
+- UI/API/E2Eのmain pushでも、取り込み後の組み合わせを検証します。その他のブランチのフルE2EはPR・手動実行で行います。
 - CIではChromiumのOS依存ライブラリも導入し、ローカルと同じスクリプトを呼び出します。
 
 ## マージ条件と自動マージ
@@ -105,3 +107,29 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 UI・APIリポジトリの `main` では、GitHub Actionsの `e2e / e2e` を必須チェックにし、マージ先の最新状態での成功を管理者にも要求しています。同じリポジトリ内の非Draft PRは、自動マージのworkflowで設定され、必須E2Eの成功後にマージコミットで取り込まれます。Draftはレビュー準備完了後に設定し、forkからのPRはメンテナーが対応します。
 
 このE2EリポジトリのPRには、自動マージ設定を適用していません。PRと手動実行では `Verify shared E2E` が、この変更のE2Eと最新mainのUI/APIを4並列で検証します。共通workflowはUI・API側からも呼び出されます。
+
+## 日常の調査・基盤の検証
+
+```bash
+# 失敗ケースだけを再実行。履歴なしならDB/build前に失敗として終了
+python scripts/run.py --skip-install --last-failed --fail-fast
+# 個別指定は先に収集し、存在しないケースならDB/buildを開始しない
+python scripts/run.py --skip-install --mode individual --test 'tests/test_e2e.py::test_create_task[chromium]'
+# 結果を別の場所へ保存し、待機上限を明示
+python scripts/run.py --skip-install --artifacts-dir artifacts/investigation \
+  --command-timeout 600 --startup-timeout 60 --test-timeout 300
+# ブラウザー・DB・Python外部パッケージを使わない基盤回帰テスト
+python -m unittest discover -s scripts/tests -v
+```
+
+同じE2E/UI作業ツリーの同時実行は、dist・pytest cache・成果物を共有するため即時拒否します。並行調査にはE2E/UIそれぞれ別のworktreeを使います。APIツリーは起動時に書き換えません。`--artifacts-dir`だけを変えても共有ビルドの競合は解消しません。
+
+`--command-timeout`はinstall/buildそれぞれ、`--startup-timeout`はDBとHTTP起動確認それぞれ、`--test-timeout`はpytest全体の期限です。cleanupには別の短い期限があります。`--fail-fast`では既に実行中のworkerのケースは完了し得ます。直列・個別モードは環境の`PYTEST_ADDOPTS`に並列指定があっても直列にします。
+
+`versions.json`には開始/終了時のSHA・未コミット/未追跡状態と内容のhash、実DB image ID/digestを記録します。ソースが実行中に変わった結果は失敗扱いです。hashは変更を識別するためのもので、未コミット内容の復元用バックアップではありません。install/buildの出力は`install.log` / `ui_build.log`、個別収集は`collection.log`で確認できます。準備前の入力・環境エラーはstderrへ出し、既存成果物を変更しません。
+
+UI/APIの手動workflowの`e2e_ref`はrunnerコードを指定し、共通workflow自体は`@main`です。共通workflowの変更は、このE2Eリポジトリで変更ブランチの **Verify shared E2E** を手動実行し、`ui_ref` / `api_ref`へ対象SHAを指定して確認します。実行後はartifactの3つのSHAを照合します。
+
+ベンチマークは3リポジトリが未追跡ファイルも含めてcleanな状態で実行します。出力先は対象リポジトリ外へ置きます。新runnerでは試行ごとに専用成果物を出力し、旧runnerの固定SHA計測では従来の成果物をコピーします。収集件数・成功・分離・SHA・開始/終了状態・計測値を検査し、不正な試行は理由とともに記録して停止します。warmup・導入時間は比較に含めません。
+
+常駐サービス、追加の実行管理サーバー、workerの自動増加、ビルド成果物の無検証再利用は導入していません。既存測定ではCIとローカルで適切な並列数が異なるため、既定4を維持します。[10ループの指摘・判断・検証記録](docs/e2e-adversarial-review.md)を参照してください。
