@@ -5,10 +5,12 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import json
+import importlib.util
 import os
 from pathlib import Path
 import re
 import signal
+import shutil
 import socket
 import subprocess
 import sys
@@ -17,6 +19,33 @@ from urllib.request import urlopen
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def preflight(ui, api, skip_install):
+    """Reject unusable workspaces before installation, builds or DB creation."""
+    for directory, filename in [(ui, 'package.json'), (ui, 'package-lock.json'),
+                                (api, 'requirements.txt'), (api, 'app/main.py')]:
+        if not (directory / filename).is_file():
+            raise RuntimeError(f'Missing {directory / filename}; check --ui-dir / --api-dir')
+    for command in ['git', 'npm', 'docker']:
+        if not shutil.which(command):
+            raise RuntimeError(f'Required command not found: {command}')
+    try:
+        subprocess.run(['docker', 'info'], check=True, timeout=15,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        raise RuntimeError('Docker is unavailable; start Docker before running E2E') from error
+    if skip_install:
+        missing = [name for name in ['pytest', 'playwright', 'xdist', 'httpx', 'psycopg', 'uvicorn']
+                   if importlib.util.find_spec(name) is None]
+        if missing:
+            raise RuntimeError(f'Missing Python packages: {missing}; run without --skip-install')
+        if not (ui / 'node_modules/.bin/ng').exists():
+            raise RuntimeError('Angular dependencies missing; run without --skip-install')
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as playwright:
+            if not Path(playwright.chromium.executable_path).is_file():
+                raise RuntimeError('Chromium missing; run without --skip-install')
 
 
 def free_port():
@@ -56,6 +85,10 @@ def main():
     if args.workers < 1:
         parser.error('--workers must be positive')
     ui, api = args.ui_dir.resolve(), args.api_dir.resolve()
+    try:
+        preflight(ui, api, args.skip_install)
+    except (RuntimeError, OSError) as error:
+        parser.error(str(error))
     artifacts = ROOT / 'artifacts'
     artifacts.mkdir(exist_ok=True)
     for name in ['junit.xml', 'isolation.json', 'timings.json', 'versions.json']:
