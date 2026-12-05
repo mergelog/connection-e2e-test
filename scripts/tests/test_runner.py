@@ -62,5 +62,25 @@ class CleanupTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
 
 
+class WorkspaceLockTests(unittest.TestCase):
+    def test_second_owner_fails_and_lock_is_reusable(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'run.lock'
+            with runner.workspace_lock(path):
+                with self.assertRaisesRegex(RuntimeError, 'separate worktree'):
+                    with runner.workspace_lock(path):
+                        self.fail('Concurrent run acquired the lock')
+            with runner.workspace_lock(path):
+                pass
+
+    def test_error_releases_lock(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'run.lock'
+            with self.assertRaises(ValueError), runner.workspace_lock(path):
+                raise ValueError('failure')
+            with runner.workspace_lock(path):
+                pass
+
+
 if __name__ == '__main__':
     unittest.main()

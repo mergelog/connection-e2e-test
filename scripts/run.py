@@ -2,10 +2,11 @@
 """Start an isolated full stack, run pytest, and always remove owned resources."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from datetime import datetime, timezone
 import json
 import importlib.util
+import fcntl
 import os
 from pathlib import Path
 import re
@@ -21,6 +22,26 @@ from urllib.request import urlopen
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@contextmanager
+def workspace_lock(path):
+    """Protect shared builds, pytest cache and artifacts without queuing silently."""
+    with path.open('a') as stream:
+        try:
+            fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise RuntimeError(f'Another E2E run owns {path}; use a separate worktree') from error
+        try:
+            yield
+        finally:
+            fcntl.flock(stream, fcntl.LOCK_UN)
+
+
+def lock_path(directory):
+    path = subprocess.check_output(['git', 'rev-parse', '--git-path', 'e2e-run.lock'],
+                                   cwd=directory, text=True).strip()
+    return directory / path
 
 
 def preflight(ui, api, skip_install):
@@ -125,6 +146,7 @@ def main():
     parser.add_argument('--test', default='')
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--skip-install', action='store_true')
+    parser.add_argument('--artifacts-dir', type=Path, default=ROOT / 'artifacts')
     parser.add_argument('--ui-dir', type=Path, default=ROOT.parent / 'connection-e2e-angular')
     parser.add_argument('--api-dir', type=Path, default=ROOT.parent / 'connection-e2e-python')
     args = parser.parse_args()
@@ -136,13 +158,22 @@ def main():
         parser.error('--workers must be positive')
     ui, api = args.ui_dir.resolve(), args.api_dir.resolve()
     try:
-        preflight(ui, api, args.skip_install)
+        with ExitStack() as locks:
+            for directory in sorted({ROOT, ui}, key=str):
+                locks.enter_context(workspace_lock(lock_path(directory)))
+            preflight(ui, api, args.skip_install)
+            return execute(args, ui, api)
     except (RuntimeError, OSError) as error:
         parser.error(str(error))
-    artifacts = ROOT / 'artifacts'
-    artifacts.mkdir(exist_ok=True)
-    for name in ['junit.xml', 'isolation.json', 'timings.json', 'versions.json']:
+
+
+def execute(args, ui, api):
+    artifacts = args.artifacts_dir.resolve()
+    artifacts.mkdir(parents=True, exist_ok=True)
+    for name in ['junit.xml', 'isolation.json', 'timings.json', 'versions.json',
+                 'ui.log', 'api.log', 'postgres.log']:
         (artifacts / name).unlink(missing_ok=True)
+    shutil.rmtree(artifacts / 'playwright', ignore_errors=True)
     start = time.perf_counter()
     timing = {'started_at': datetime.now(timezone.utc).isoformat(), 'mode': args.mode,
               'workers': args.workers if args.mode == 'parallel' else 1, 'stages': {}}
@@ -239,7 +270,8 @@ def main():
         versions['postgres_image'] = image
         (artifacts / 'versions.json').write_text(json.dumps(versions, indent=2) + '\n')
         command = [sys.executable, '-m', 'pytest', '--base-url', env['BASE_URL'],
-                   '--junitxml', str(artifacts / 'junit.xml'), '--durations=10']
+                   '--junitxml', str(artifacts / 'junit.xml'),
+                   '--output', str(artifacts / 'playwright'), '--durations=10']
         if args.mode == 'parallel':
             command += ['-n', str(args.workers), '--dist', 'worksteal']
         if args.test:
