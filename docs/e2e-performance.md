@@ -41,7 +41,7 @@ fixtureはすべてケース単位のままで、プロジェクト・タスク�
 
 ## 計測方法と結果
 
-同じローカルPC（4論理CPU）、同じ50ケース、インストール済みの依存関係・Chromium・PostgreSQLイメージで比較する。どちらも専用DB・API・UIを毎回起動し、全件成功とDB残件数0を確認する。
+同じローカルPC（Node.js 22.22.0、Python 3.11.8、4論理CPU）、同じ50ケース、インストール済みの依存関係・Chromium・PostgreSQLイメージで比較する。どちらも専用DB・API・UIを毎回起動し、全件成功とDB残件数0を確認する。
 
 「全体」はrun.pyの開始から後片付け完了まで。「pytest」はpytestが出力する時間。全体には本番ビルド、起動待ち、DB残件数の確認、コンテナ・プロセスの停止も含む。ローカルの --skip-install 計測なので、依存関係の初回ダウンロードの改善率は含まない。
 
@@ -54,7 +54,7 @@ fixtureはすべてケース単位のままで、プロジェクト・タスク�
 
 改善後を2 workersにそろえた対照実行でも50/50成功（pytest 70.443秒、全体 87.100秒、DB残件数0）。旧2 workersの122.395秒に対して約28.8%短縮した。今回のPCでは改善後2 workersと4 workersの差は1%未満で、worker増加だけによる改善は確認できていない。CPU負荷が高い場合は --workers 2 を選べる。
 
-測定の控えは artifacts/performance/baseline-2/ 、optimized-4/、optimized-2/ に保存。
+測定の控えは artifacts/performance/baseline-2/、optimized-4/、optimized-2/ に保存。ローカル計測は各作業ツリーで実施しており、versions.jsonのSHAには未コミット差分は含まれない。
 
 初回ダウンロード、CPU負荷、キャッシュの有無で時間は変動する。単発測定値であり、すべての環境に同じ短縮率を保証するものではない。各施策単独の寄与率は測定していない。
 
@@ -63,12 +63,29 @@ fixtureはすべてケース単位のままで、プロジェクト・タスク�
 - UI/APIのPRは、取得時点の最新mainにある共通workflow・E2Eを呼び、既定の4並列で全件実行する。
 - 手動実行はmodeとworkersを指定でき、初期値はparallel・4。直列・個別は調査用。
 - E2Eリポジトリ自身のPRも `Verify shared E2E` で最新UI/API mainとの50ケースを4並列で検証する。
-- ChromiumキャッシュはOS・CPUアーキテクチャ・requirements.txtのhash、AngularキャッシュはOS・CPUアーキテクチャ・package-lock.jsonとangular.jsonのhashで分離する。
+- ChromiumキャッシュはOS・CPUアーキテクチャ・requirements.txtのhash、AngularキャッシュはOS・CPUアーキテクチャ・package-lock.jsonとangular.jsonのhashで分離する。Angular側のcli.cache.environmentをallにし、CIでもキャッシュを生成する。
 - キャッシュがあってもPlaywrightの `install --with-deps chromium` を実行し、LinuxのOS依存ライブラリを準備する。キャッシュミスでも通常どおり導入できる。
 - npm・pipのキャッシュは従来のsetup-node/setup-pythonを継続する。DBイメージは各ランナーで取得し、専用DBデータをキャッシュしない。
 - CIジョブ全体にはcheckout、ツール準備、キャッシュ復元・保存、成果物アップロードも含まれる。run.pyの全体時間と区別する。
 
-CIの検証結果は、共通E2E更新後の実行結果として本資料へ追記する。旧15ケースのCI時間とは比較しない。
+| 起動元 | 実行 | 並列数 | pytest | run.py全体 | CIジョブ全体 | 結果 |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| 共通E2E PR | [実行ログ](https://github.com/mergelog/connection-e2e-test/actions/runs/47513654190/attempts/1) | 4 | 12.537秒 | 19.097秒 | 57秒 | 50/50成功・DB残件数0 |
+| UI PR | [実行ログ](https://github.com/mergelog/connection-e2e-angular/actions/runs/47513855883) | 4 | 15.158秒 | 23.156秒 | 65秒 | 50/50成功・DB残件数0 |
+| API PR | [実行ログ](https://github.com/mergelog/connection-e2e-python/actions/runs/47513857465) | 4 | 18.020秒 | 27.630秒 | 81秒 | 50/50成功・DB残件数0 |
+| 共通E2E再実行（Chromium復元あり） | [実行ログ](https://github.com/mergelog/connection-e2e-test/actions/runs/47513654190/attempts/2) | 4 | 16.135秒 | 23.258秒 | 84秒 | 50/50成功・DB残件数0 |
+
+この実行はChromium・Angularのキャッシュミスでも成功し、終了後にキャッシュを保存した。CIジョブ全体はジョブのstarted_atからcompleted_atまでで、キュー待ちは含めない。旧15ケースのCI時間との改善率や、異なるPCとの速度比は算出しない。
+
+Chromiumのキャッシュ復元はログで確認できたが、再実行のジョブ全体は57秒から84秒となった。checkout・依存関係導入なども遅く、キャッシュ単独の短縮効果はこの単発比較では確認できない。Angularは初回確認時にCIの既定設定で無効だったため、environment: allを追加してCIで再確認した。
+
+Angularの設定は [UI PR #6](https://github.com/mergelog/connection-e2e-angular/pull/6) でmainへ反映した。[CI実行](https://github.com/mergelog/connection-e2e-angular/actions/runs/47514266159/attempts/1)は50/50・4 workersで成功し、Angular/Chromiumの両方のキャッシュ保存を確認した。キャッシュ復元の再確認ログは[同じ実行のattempt 2](https://github.com/mergelog/connection-e2e-angular/actions/runs/47514266159/attempts/2)を参照する。
+
+## 追加の動作確認
+
+- コメント履歴のスクロールを個別実行し、成功（1/1、DB残件数0）。ダイアログの表示を待ってからEscapeを送る。
+- 本番ビルドを意図的に失敗させ、終了コード1・timings.json保存・DBコンテナの削除を確認。
+- ビルド中にSIGTERMを送り、終了コード130・timings.json保存・DBコンテナと起動プロセス群の停止を確認。
 
 ## 確認用ファイル
 
@@ -86,6 +103,7 @@ DB起動とビルドのように並行する処理があるため、timings.json
 ## 実装・仕様の参照
 
 - [pytest-xdistのworksteal](https://pytest-xdist.readthedocs.io/en/latest/distribution.html)
+- [Angular公式ディスクキャッシュとCI環境設定](https://angular.dev/cli/cache)
 - [GitHub公式cache action](https://github.com/actions/cache)
 - [Playwright公式CI手順](https://playwright.dev/python/docs/ci)
 - 起動・計時：scripts/run.py
