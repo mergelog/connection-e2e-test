@@ -49,6 +49,14 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 - 任意inputs: `mode`（既定 `parallel`）、`test`（個別ノードID）。
 - 任意secret: `REPOS_READ_TOKEN`（別の非公開リポジトリを読む場合）。
 - checkoutは取得元リポジトリを3つとも明示します。
-- UI/API側の呼び出し元で、共通ワークフローの `uses` と `e2e_ref` を同じSHAに固定します。
+- UI/API側では `main` 向けPRの作成・更新時に実行し、起動元はPRの変更をマージ先へ仮に取り込んだコミット、相手側は取得時点の最新 `main` を使用します。
+- 呼び出し元の共通ワークフローは `uses: mergelog/connection-e2e-test/.github/workflows/e2e.yml@main`、E2Eコードは `e2e_ref: main` で最新 `main` に追従します。
+- 実際に取得した3リポジトリのSHAは実行サマリーと `artifacts/versions.json` に記録します。
 - 結果は呼び出し元リポジトリのActions画面に表示されます。
 - CIではChromiumのOS依存ライブラリも導入し、ローカルと同じスクリプトを呼び出します。
+
+## マージ条件と自動マージ
+
+UI・APIリポジトリの `main` では、GitHub Actionsの `e2e / e2e` を必須チェックにし、マージ先の最新状態での成功を管理者にも要求しています。同じリポジトリ内の非Draft PRは、自動マージのworkflowで設定され、必須E2Eの成功後にマージコミットで取り込まれます。Draftはレビュー準備完了後に設定し、forkからのPRはメンテナーが対応します。
+
+このE2EリポジトリのPRには、この自動マージ設定を適用していません。ここでの共通workflowはUI・API側から呼び出されます。
