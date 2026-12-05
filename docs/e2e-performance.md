@@ -2,6 +2,56 @@
 
 実施日：2026-12-05（JST）。対象はUI・API・PostgreSQLを接続する50ケース。
 
+## 1〜5並列の実測（2026-12-05 JST）
+
+ユーザー依頼により、同じ50ケースをローカルとGitHub Actionsで1・2・3・4・5並列にして実行した。比較表の全10条件で50/50成功、失敗・エラー・スキップ0、終了後のプロジェクト・タスク・コメント残件数0。同じ50件のテスト名と3リポジトリのSHAも照合済み。
+
+「全体」は `scripts/run.py` の開始からビルド・DB/API/UI起動・テスト・分離確認・後片付け完了まで。Actionsの「ジョブ全体」はcheckout・依存関係導入・キャッシュ処理・成果物アップロードなども含む `started_at`〜`completed_at` で、キュー待ちは含まない。pytest列はJUnitのsuite時間。
+
+| 並列数 | ローカル pytest | ローカル全体 | Actions pytest | Actions全体 | Actionsジョブ全体 | 実行ログ |
+| ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 80.122秒 | 98.529秒 | 25.324秒 | 30.297秒 | 87秒 | [Actions](https://github.com/mergelog/connection-e2e-angular/actions/runs/47524999013) |
+| 2 | 70.302秒 | 90.912秒 | 15.615秒 | 20.985秒 | 90秒 | [Actions](https://github.com/mergelog/connection-e2e-angular/actions/runs/47524428971) |
+| 3 | 75.363秒 | 92.419秒 | 15.608秒 | 21.021秒 | 73秒 | [Actions](https://github.com/mergelog/connection-e2e-angular/actions/runs/47524606857) |
+| 4 | 78.862秒 | 97.336秒 | 16.315秒 | 21.934秒 | 61秒 | [Actions](https://github.com/mergelog/connection-e2e-angular/actions/runs/47524740381) |
+| 5 | 79.757秒 | 99.200秒 | 21.250秒 | 27.946秒 | 72秒 | [Actions](https://github.com/mergelog/connection-e2e-angular/actions/runs/47524853095) |
+
+今回の単回計測では、ローカル全体の最短は2並列の90.912秒、ActionsのE2E全体の最短も2並列の20.985秒だった。Actionsジョブ全体の最短は4並列の61秒。ジョブ全体にはテスト以外の処理も含まれ、worker数だけの効果として扱うことはできない。2・3並列のActions全体差は0.036秒で、繰り返し測定による優位性は未確認。既定の4並列は変更していない。
+
+### 計測条件
+
+- 各環境内では同時に複数のE2E実行を重ねず、ローカルとActionsの処理だけを並行して進めた。ローカルは1→2→3→4→5、Actionsはキャッシュ未取得の1を予備測定として実行し、2→3→4→5→1の順で比較用データを取得した。表の各条件は1回分。
+- 全条件で `--mode parallel --workers N` とxdistの `worksteal` を使用。1並列もxdistの1 workerであり、`--mode serial` の計測ではない。
+- ローカルはmacOS 12.7.6 / Intel x86_64 / 4論理CPU / 8 GiB、Node.js 22.22.0、Python 3.11.8、Docker Server 29.2.1。依存関係・Chromium・DBイメージを準備済みで `--skip-install` を使用。
+- ActionsはUIリポジトリの手動実行から共通E2E workflowを呼び出した。Ubuntu 24.04、Node.js 22.23.5、Python 3.11.18。表の全5条件でnpm・pip・Chromium・Angularのキャッシュヒットをログで確認した。依存関係導入後に共通の `run.py --skip-install` を実行。
+- DBは各実行で専用の `postgres:18.7` コンテナを作成し、終了時に削除。ケース単位fixtureを維持した。
+
+対象SHAは以下で統一した。
+
+- UI: `fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20`
+- API: `a04cc5feb79a4b78add4425b048029bfa0f54e7e`
+- E2E: `a01313031cfc86179a7f70c2c8e271222d461267`
+
+### Actionsの手動入力への対応
+
+最初のmainでの手動起動は、並列数が文字列として共通workflowのnumber入力に渡り、`Unexpected value '1'` でテスト開始前に失敗した。REST APIでJSON数値を直接指定する方法も422になったため、計測用ブランチで呼び出し側を `workers: ${{ fromJSON(inputs.workers || '4') }}` に修正した。
+
+修正はUIの [benchmark/parallel-workers-20261205](https://github.com/mergelog/connection-e2e-angular/tree/benchmark/parallel-workers-20261205) のみ（commit `34864cd8f80373f0400c0caeebcfcb2f4c74cf28`）。mainには未反映。アプリ・テストの変更はなく、明示したui_ref/api_refとE2Eのversions.jsonで上記SHAを確認した。
+
+キャッシュ未取得の予備測定は [1並列の初回成功](https://github.com/mergelog/connection-e2e-angular/actions/runs/47524248406) で、pytest 25.226秒、全体32.170秒、ジョブ全体103秒、50/50成功。表の1並列はキャッシュ条件をそろえた再測定を採用した。これらは別ランナーの単回実行であり、キャッシュ単独の効果量は算出しない。
+
+### 証跡と再実行
+
+`artifacts/performance/workers-1-5-20261205/` に `local-summary.json`・`github-summary.json`・`environment.json`・`commits.json`・`cache-observations.json` と、各workersのJUnit・timings・isolation・versionsを保存した。Actionsにはrun/jobs/requestのJSONとダウンロードした成果物も保存。予備測定は `github/previous-workers-1-run-47524248406/`、型エラーの失敗は `github/failed-workers-1-string-input/` に分離した。artifactsはGit管理対象外。
+
+ローカルの再実行例（Nを1〜5に変更。通常のartifacts直下は毎回上書きされる）：
+
+```bash
+.venv/bin/python scripts/run.py --skip-install --mode parallel --workers 2
+```
+
+Actionsは計測用ブランチの `Connection E2E` を手動実行し、mode=parallel、workers=1〜5、ui_ref/api_refに上記SHAを指定する。E2E側はmainを取得するため、再現時は実際の `versions.json` を確認する。CPU負荷やランナー差、キャッシュの状態で秒数は変動する。
+
 ## 通常の実行方法
 
 ローカルとGitHub Actionsは、全50ケースを4並列で実行する。ローカルでは仮想環境を有効にした `connection-e2e-test` ディレクトリで実行する。
