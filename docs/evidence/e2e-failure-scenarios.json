@@ -187,5 +187,250 @@
     "passed": 20,
     "skipped": 1,
     "reason": "pytest-timeout not installed before dependency installation"
-  }
+  },
+  "final_acceptance": {
+    "runs": [
+      {
+        "label": "local-parallel",
+        "artifacts": "/home/mtrysd/work-e2e-connect/connection-e2e-test/artifacts/failure-final-parallel",
+        "refs": {
+          "ui": "2582701f2dc0c1c857786b0027654cea2f648a5b",
+          "api": "4fb551eecd830e6e7bef7482ad726192beb1259f",
+          "e2e": "16900cb9b3006e03edfd9b788508584edcb32ec9"
+        },
+        "tests": 174,
+        "new_tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "mode": "parallel",
+        "workers": 4,
+        "total_seconds": 30.348,
+        "tests_seconds": 27.033,
+        "remaining": {
+          "comments": 0,
+          "external_imports": 0,
+          "project_notes": 0,
+          "projects": 0,
+          "tasks": 0
+        },
+        "sources_clean": true,
+        "sources_unchanged": true,
+        "cleanup_success": true,
+        "junit_sha256": "2ff8ae976a7234263588fef965394535d623d63e3c1c857eb6350aa5329d61c8"
+      },
+      {
+        "label": "local-serial",
+        "artifacts": "/home/mtrysd/work-e2e-connect/connection-e2e-test/artifacts/failure-final-serial",
+        "refs": {
+          "ui": "2582701f2dc0c1c857786b0027654cea2f648a5b",
+          "api": "4fb551eecd830e6e7bef7482ad726192beb1259f",
+          "e2e": "16900cb9b3006e03edfd9b788508584edcb32ec9"
+        },
+        "tests": 174,
+        "new_tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "mode": "serial",
+        "workers": 1,
+        "total_seconds": 100.317,
+        "tests_seconds": 97.05,
+        "remaining": {
+          "comments": 0,
+          "external_imports": 0,
+          "project_notes": 0,
+          "projects": 0,
+          "tasks": 0
+        },
+        "sources_clean": true,
+        "sources_unchanged": true,
+        "cleanup_success": true,
+        "junit_sha256": "b4f995e3dc0e0cb50bd3455adb746a44b1e7eeb09b8cda476f43c01a410f8df0"
+      },
+      {
+        "label": "github",
+        "artifacts": "/home/mtrysd/work-e2e-connect/benchmarks/failure-scenarios/final/github-artifacts",
+        "refs": {
+          "ui": "2582701f2dc0c1c857786b0027654cea2f648a5b",
+          "api": "4fb551eecd830e6e7bef7482ad726192beb1259f",
+          "e2e": "16900cb9b3006e03edfd9b788508584edcb32ec9"
+        },
+        "tests": 174,
+        "new_tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "mode": "parallel",
+        "workers": 4,
+        "total_seconds": 64.619,
+        "tests_seconds": 58.127,
+        "remaining": {
+          "comments": 0,
+          "external_imports": 0,
+          "project_notes": 0,
+          "projects": 0,
+          "tasks": 0
+        },
+        "sources_clean": true,
+        "sources_unchanged": true,
+        "cleanup_success": true,
+        "junit_sha256": "79c20a199a7353145bd4f9884270de6b2d1cedd7e22880f4f081cd74095635be"
+      }
+    ],
+    "same_case_ids": true
+  },
+  "github_final": {
+    "run_id": 47550048442,
+    "url": "https://github.com/mergelog/connection-e2e-test/actions/runs/47550048442",
+    "conclusion": "success",
+    "artifact": {
+      "id": 15945736426,
+      "name": "e2e-47550048442-1",
+      "size_in_bytes": 47108,
+      "url": "https://api.github.com/repos/mergelog/connection-e2e-test/actions/artifacts/15945736426",
+      "archive_download_url": "https://api.github.com/repos/mergelog/connection-e2e-test/actions/artifacts/15945736426/zip",
+      "expired": false,
+      "created_at": "2026-12-05T17:51:03Z",
+      "expires_at": "2026-12-19T17:51:03Z",
+      "updated_at": "2026-12-05T17:51:03Z",
+      "digest": "sha256:69db71811c09bb99af40bf926236ab9c9553f8fb03f9b37245fa585fc388de67",
+      "workflow_run": {
+        "id": 47550048442,
+        "repository_id": 1484256710,
+        "head_repository_id": 1484256710,
+        "head_branch": "feature/e2e-failure-scenarios",
+        "head_sha": "16900cb9b3006e03edfd9b788508584edcb32ec9"
+      }
+    }
+  },
+  "local_cleanup_checks": [
+    {
+      "label": "failure-full-parallel-1",
+      "container_removed": true,
+      "ports_closed": {
+        "ui_url": true,
+        "api_url": true,
+        "external_url": true
+      },
+      "processes_gone": {
+        "ui": true,
+        "external": true,
+        "api": true
+      }
+    },
+    {
+      "label": "failure-full-serial-1",
+      "container_removed": true,
+      "ports_closed": {
+        "ui_url": true,
+        "api_url": true,
+        "external_url": true
+      },
+      "processes_gone": {
+        "ui": true,
+        "external": true,
+        "api": true
+      }
+    },
+    {
+      "label": "lost-trailing-edit",
+      "container_removed": true,
+      "ports_closed": {
+        "ui_url": true,
+        "api_url": true,
+        "external_url": true
+      },
+      "processes_gone": {
+        "ui": true,
+        "external": true,
+        "api": true
+      }
+    },
+    {
+      "label": "missing-navigation-guard",
+      "container_removed": true,
+      "ports_closed": {
+        "ui_url": true,
+        "api_url": true,
+        "external_url": true
+      },
+      "processes_gone": {
+        "ui": true,
+        "external": true,
+        "api": true
+      }
+    },
+    {
+      "label": "missing-storage-sync",
+      "container_removed": true,
+      "ports_closed": {
+        "ui_url": true,
+        "api_url": true,
+        "external_url": true
+      },
+      "processes_gone": {
+        "ui": true,
+        "external": true,
+        "api": true
+      }
+    },
+    {
+      "label": "stale-search",
+      "container_removed": true,
+      "ports_closed": {
+        "ui_url": true,
+        "api_url": true,
+        "external_url": true
+      },
+      "processes_gone": {
+        "ui": true,
+        "external": true,
+        "api": true
+      }
+    },
+    {
+      "label": "wrong-task-id",
+      "container_removed": true,
+      "ports_closed": {
+        "ui_url": true,
+        "api_url": true,
+        "external_url": true
+      },
+      "processes_gone": {
+        "ui": true,
+        "external": true,
+        "api": true
+      }
+    },
+    {
+      "label": "failure-final-parallel",
+      "container_removed": true,
+      "ports_closed": {
+        "ui_url": true,
+        "api_url": true,
+        "external_url": true
+      },
+      "processes_gone": {
+        "ui": true,
+        "external": true,
+        "api": true
+      }
+    },
+    {
+      "label": "failure-final-serial",
+      "container_removed": true,
+      "ports_closed": {
+        "ui_url": true,
+        "api_url": true,
+        "external_url": true
+      },
+      "processes_gone": {
+        "ui": true,
+        "external": true,
+        "api": true
+      }
+    }
+  ],
+  "same_case_ids_initial_and_final": true
 }

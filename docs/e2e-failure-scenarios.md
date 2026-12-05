@@ -12,6 +12,10 @@
 6. ライフサイクル: 遷移確認、破棄後のtimer/HTTP、戻る進む、ルート引数のみの変更、強制終了。
 7. 外部境界: mockの過剰な成功応答、実HTTPとの差、HTTPエラーと接続断、共有mock状態。
 8. 実行・証拠: fixture、並列分離、期限、後片付け、部分実行、skip、trace/JUnit/実行SHAと成功判定。
+9. 認証・権限: セッション期限、複数利用者、SSO、権限変更、401/403からの復帰。
+10. リアルタイム・接続: WebSocket/SSE、offline、再接続、イベントの欠落・再生・重複。
+11. 入力・ブラウザー境界: upload/download、popup、iframe、Shadow DOM、drag、IME、clipboardや権限。
+12. 環境差: 日付・timezone・言語、viewport、フォント、animation、Chromium以外のブラウザー。
 
 ## 2. 段階的な具体化
 
@@ -59,6 +63,7 @@ P0=誤成功やデータ破壊につながる、P1=不安定な失敗や調査�
 - 同一componentのroute paramだけの変更、ブラウザー戻る進む、reload/タブ終了での未保存保護。canDeactivateはSPA内遷移が対象。
 - 多数の項目を実際にはサーバーでpagingする一覧。今回の仮想化はAPIから全件取得した後のDOMのみ。
 - SIGKILL/ホスト停止でfinallyが走らない場合。過去のrunner資料の制約を引き継ぐ。
+- 別contextを故意に失敗させた場合のtrace回収。今回のcontext分離テストは `browser.new_context()` を使用し、追加contextの失敗traceは未検証。pytest-playwrightの `new_context` fixtureを使い、recorderを経由して回収できるかを確認すべき観点として残す。
 
 ## 5. テスト設計の根拠
 
@@ -121,3 +126,20 @@ P0=誤成功やデータ破壊につながる、P1=不安定な失敗や調査�
 Actionsは `Verify shared E2E` を変更ブランチから実行し、UI/APIのSHAを明示、workloadはall。変更ブランチの共通workflowとE2Eコードが同じSHAであることも確認する。今回はUI/API呼び出し元workflowの再検証・PR・main反映は対象外。機能の反映順は前回と同じAPI→UI→E2Eで、事前に3つの変更refによる統合検証を行う。
 
 初期組立で対象テストファイル未作成の選択実行が0件・exit5になった記録は `artifacts/failure-scenarios-dev/` に保持し、成功に含めない。部分検証・dirty sourceでの開発実行も、上記のcleanな全件受け入れ結果とは分けている。
+
+
+### 最終版の受け入れ結果
+
+レスポンスbody完了待機を含む最終版でも、以下がすべて成功した。
+
+| 環境 | モード | 成功 / 失敗 / error / skip | runner全体秒 |
+| --- | --- | --- | ---: |
+| local | 4並列 | 174 / 0 / 0 / 0 | 30.348 |
+| local | 直列 | 174 / 0 / 0 / 0 | 100.317 |
+| [Actions 47550048442](https://github.com/mergelog/connection-e2e-test/actions/runs/47550048442) | 4並列 | 174 / 0 / 0 / 0 | 64.619 |
+
+最終版の検証SHAはUI `2582701f2dc0c1c857786b0027654cea2f648a5b`、API `4fb551eecd830e6e7bef7482ad726192beb1259f`、E2E `16900cb9b3006e03edfd9b788508584edcb32ec9`。その後のE2E変更は結果資料のみ。UI/APIは初回検証後にREADMEの件数だけを更新した。
+
+3実行の174件のID集合・全phase成功・全5テーブル残件0・ソースclean/非変更・cleanup成功を再照合し、初回検証ともケース集合が一致する。Actions ZIP digestは `sha256:69db71811c09bb99af40bf926236ab9c9553f8fb03f9b37245fa585fc388de67` と一致。最終ローカル2実行でもコンテナ・ポート・PIDの回収を確認した。受け入れは固定sleepや成功するまでの自動再試行を追加せず完了した。
+
+最終成果物は `artifacts/failure-final-parallel/`、`artifacts/failure-final-serial/`、workspaceの `benchmarks/failure-scenarios/final/`。共通ブランチ `feature/e2e-failure-scenarios` を3リポジトリでpush済み。PR作成・main反映は行っていない。
