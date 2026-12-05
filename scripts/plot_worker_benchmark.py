@@ -48,6 +48,8 @@ def main():
     for extension in ('png', 'svg'):
         path = args.data_dir / f'worker-counts.{extension}'
         figure.savefig(path, dpi=180, facecolor='white', metadata={'Creator': 'plot_worker_benchmark.py'})
+        if extension == 'svg':
+            path.write_text('\n'.join(line.rstrip() for line in path.read_text().splitlines()) + '\n')
         print(path)
     plt.close(figure)
 

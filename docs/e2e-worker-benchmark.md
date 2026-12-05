@@ -1,12 +1,14 @@
 # E2E 並列数別ベンチマーク
 
-実施日：2026-12-06（JST）。UI・API・PostgreSQLを接続する同じ50ケースを、1〜9並列で各3回測定した。
+実施日：2026-12-06（JST）。UI・API・PostgreSQLを接続する同じ50ケースを、ローカルとGitHub Actionsでそれぞれ1〜9並列、各3回測定した。
 
 ローカルの全体時間の中央値は1並列24.678秒、8並列7.824秒で、8並列が最小だった。1並列比68.3%、既定の4並列比17.2%短縮した。7並列との差は0.127秒（1.6%）と小さく、9並列では8.047秒へ増えた。
 
 ![並列数ごとのpytest時間と全体時間](benchmarks/2026-12-06/worker-counts.png)
 
 点は中央値、縦線は最小・最大。[SVG版](benchmarks/2026-12-06/worker-counts.svg)も保存している。
+
+GitHub Actionsの4論理CPUランナーでは3並列の全体中央値16.645秒が最小だった。4並列は17.165秒で差は0.520秒（3.0%）。6〜9並列まで増やしても短縮せず、ローカルで最小だった8並列の設定をそのままCIへ適用する根拠にはならなかった。
 
 ## 測定対象
 
@@ -66,7 +68,38 @@ Ubuntu 22.04.5 / WSL2、Intel Core i7-14700F、WSLに割り当てられた8論�
 
 依存関係はジョブの最初に一度導入する。測定対象は各 `run.py` の全体時間で、checkout・ツール準備・インストール・artifact転送を含むCIジョブ全体の時間とは区別する。CIの実際のCPU・メモリ・OSイメージ・依存関係は `environment.json` に記録する。ローカルとCIの測定値は別々に比較する。
 
-測定結果はActionsのサマリーと `benchmark-workers-1-9-RUN_ID-ATTEMPT` artifactに保存する。artifactは30日保持し、各回のJUnit、stage時間、DB残件数、SHA、起動ログを含む。CI結果は完了後にこの節へ記録する。
+測定結果はActionsのサマリーと `benchmark-workers-1-9-RUN_ID-ATTEMPT` artifactに保存する。artifactは30日保持し、各回のJUnit、stage時間、DB残件数、SHA、起動ログを含む。
+
+### CI環境と実行記録
+
+[実行47535681161のattempt 1](https://github.com/mergelog/connection-e2e-test/actions/runs/47535681161) は成功。計測ツールとworkflowのコミットは `2a468bea312b1b89a322b7b50c35fc148ccbe481`、測定対象の3リポジトリは上記SHAを使用した。全27測定とウォームアップ1回の計1,400ケースが成功し、すべてDB残件数0だった。
+
+ランナーはUbuntu 24.04、イメージ `20261129.29.1`、Intel Xeon 6975P-C、4論理CPU、メモリ約15.3GiB、Docker Engine 28.0.4。Python 3.11.8、Node.js 22.22.0、npm 10.9.4を使用し、Pythonパッケージ一覧・PostgreSQLイメージdigest・対象SHAはローカルと一致した。
+
+計測順は1周目が1→9、2周目が9→1、3周目が5→9→1→4。9並列でのウォームアップ1回は除外した。同一ランナーで条件を切り替えるため、設定ごとに別VMへ分けるジョブmatrixは使用していない。
+
+### CI結果
+
+時間の単位は秒。全27測定で50/50成功、DB残件数0。
+
+| 並列数 | pytest中央値 | 全体中央値 | 全体の最小〜最大 | 全体の1並列比 |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 23.578 | 27.231 | 26.967〜27.335 | 1.000倍 |
+| 2 | 14.407 | 18.020 | 17.857〜18.050 | 1.511倍 |
+| 3 | 12.994 | 16.645 | 16.287〜16.990 | 1.636倍 |
+| 4 | 13.453 | 17.165 | 16.386〜17.236 | 1.586倍 |
+| 5 | 13.475 | 17.142 | 17.060〜17.145 | 1.589倍 |
+| 6 | 14.030 | 17.688 | 17.464〜17.775 | 1.540倍 |
+| 7 | 14.294 | 17.989 | 17.784〜18.383 | 1.514倍 |
+| 8 | 14.684 | 18.352 | 18.305〜18.527 | 1.484倍 |
+| 9 | 15.087 | 18.717 | 18.496〜18.723 | 1.455倍 |
+
+3並列は1並列比38.9%短縮し、全体中央値が最小だった。ただし3並列と4並列の範囲は重なる。4→8並列では全体中央値が17.165秒から18.352秒へ6.9%増え、9並列は18.717秒だった。このランナーではworkerを増やし続ける利点は確認できなかった。
+
+この計測では3〜4並列が候補になるが、運用の既定4 workersは変更していない。3並列へ変更する場合は、別ジョブ・別日時でも差が再現するかを追加確認する。CPU使用率・メモリのピークは測っていないため、時間が増えた原因は断定しない。
+
+[CSV](benchmarks/2026-12-06/ci/runs.csv)、[集計JSON](benchmarks/2026-12-06/ci/summary.json)、[環境JSON](benchmarks/2026-12-06/ci/environment.json)、[各回の証跡](benchmarks/2026-12-06/ci/evidence.json)、[実行とartifactの識別情報](benchmarks/2026-12-06/ci/run.json)をリポジトリにも保存した。元artifactのSHA256を照合して取得し、各回のJUnit・stage時間・DB残件数・SHAと集計値を再確認した。
+
 
 ## 再実行
 
@@ -102,6 +135,7 @@ GitHub Actionsでは、workflowが既定ブランチに入った後、Actionsの
 - [ローカル集計JSON](benchmarks/2026-12-06/local/summary.json)：中央値・最小・最大・速度比。
 - [ローカルの各回の証跡](benchmarks/2026-12-06/local/evidence.json)：元のtimings・isolation・versions・JUnitの集計属性。
 - ローカル環境：[1〜4並列](benchmarks/2026-12-06/local/environment-workers-1-4.json)、[5〜7並列](benchmarks/2026-12-06/local/environment-workers-5-7.json)、[8〜9並列](benchmarks/2026-12-06/local/environment-workers-8-9.json)。
+- [CI全28回のCSV](benchmarks/2026-12-06/ci/runs.csv)：測定27回と除外したウォームアップ1回。
 - [計測スクリプト](../scripts/benchmark.py)。
 
 グラフは `matplotlib==3.11.2` を導入した別環境で `python scripts/plot_worker_benchmark.py` を実行すると再生成できる。描画用の依存関係はE2Eの依存関係に含めない。

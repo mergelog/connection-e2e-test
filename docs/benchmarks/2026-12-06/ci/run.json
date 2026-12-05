@@ -1,0 +1,21 @@
+{
+  "run_id": 47535681161,
+  "run_attempt": 1,
+  "run_url": "https://github.com/mergelog/connection-e2e-test/actions/runs/47535681161",
+  "job_id": 145722422595,
+  "job_conclusion": "success",
+  "workflow_commit": "2a468bea312b1b89a322b7b50c35fc148ccbe481",
+  "artifact_id": 15939323076,
+  "artifact_name": "benchmark-workers-1-9-47535681161-1",
+  "artifact_sha256_verified": "cf13d4e74c9c4b6d4187107f26dbdc6b75aeba3ea4e6e8f1e135d224bf6c5878",
+  "completed_measurements": 27,
+  "warmups": 1,
+  "validated_cases_including_warmup": 1400,
+  "local_matches": [
+    "commits",
+    "postgres_digests",
+    "node",
+    "npm",
+    "packages"
+  ]
+}
