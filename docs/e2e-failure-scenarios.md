@@ -123,7 +123,7 @@ P0=誤成功やデータ破壊につながる、P1=不安定な失敗や調査�
 .venv/bin/python scripts/probe_failure_scenarios.py --output artifacts/failure-mutations-new
 ```
 
-Actionsは `Verify shared E2E` を変更ブランチから実行し、UI/APIのSHAを明示、workloadはall。変更ブランチの共通workflowとE2Eコードが同じSHAであることも確認する。今回はUI/API呼び出し元workflowの再検証・PR・main反映は対象外。機能の反映順は前回と同じAPI→UI→E2Eで、事前に3つの変更refによる統合検証を行う。
+Actionsは `Verify shared E2E` を変更ブランチから実行し、UI/APIのSHAを明示、workloadはall。変更ブランチの共通workflowとE2Eコードが同じSHAであることも確認する。初回の機能実装・検証ではUI/API呼び出し元workflowの再検証・PR・main反映は対象外だった。機能の反映順は前回と同じAPI→UI→E2Eで、事前に3つの変更refによる統合検証を行う。
 
 初期組立で対象テストファイル未作成の選択実行が0件・exit5になった記録は `artifacts/failure-scenarios-dev/` に保持し、成功に含めない。部分検証・dirty sourceでの開発実行も、上記のcleanな全件受け入れ結果とは分けている。
 
@@ -142,4 +142,11 @@ Actionsは `Verify shared E2E` を変更ブランチから実行し、UI/APIのS
 
 3実行の174件のID集合・全phase成功・全5テーブル残件0・ソースclean/非変更・cleanup成功を再照合し、初回検証ともケース集合が一致する。Actions ZIP digestは `sha256:69db71811c09bb99af40bf926236ab9c9553f8fb03f9b37245fa585fc388de67` と一致。最終ローカル2実行でもコンテナ・ポート・PIDの回収を確認した。受け入れは固定sleepや成功するまでの自動再試行を追加せず完了した。
 
-最終成果物は `artifacts/failure-final-parallel/`、`artifacts/failure-final-serial/`、workspaceの `benchmarks/failure-scenarios/final/`。共通ブランチ `feature/e2e-failure-scenarios` を3リポジトリでpush済み。PR作成・main反映は行っていない。
+最終成果物は `artifacts/failure-final-parallel/`、`artifacts/failure-final-serial/`、workspaceの `benchmarks/failure-scenarios/final/`。共通ブランチ `feature/e2e-failure-scenarios` を3リポジトリでpush済み。この機能実装・検証時点ではPR作成・main反映は行っていない。
+
+
+## 7. 後続依頼によるmainへの反映
+
+2026-12-06 JST、ユーザーから3リポジトリすべてをmainへマージする依頼を受けた。反映するPRは [API #5](https://github.com/mergelog/connection-e2e-python/pull/5) → [UI #7](https://github.com/mergelog/connection-e2e-angular/pull/7) → [E2E #5](https://github.com/mergelog/connection-e2e-test/pull/5) の順。API/UIの反映中に実行する現行E2Eの50件は互換性確認であり、全件174件の受け入れ結果と区別する。
+
+反映後は3つのmainのSHAを明示して共通workflow・UI呼び出し元・API呼び出し元から174件を検証する。マージ済みPR・main SHA・Actions・artifact照合の最終記録はworkspaceの `benchmarks/main-merge-20261206/` とworkspace共通 `AGENTS.md` に保存する。本資料の前節とコミット済みJSONはブランチ時点の検証記録として保持する。
