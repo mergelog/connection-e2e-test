@@ -1,0 +1,3 @@
+{
+  "postgres_image": "postgres:18.7"
+}
