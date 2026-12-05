@@ -162,10 +162,21 @@ def wait_http(url, process, timeout=60, stop=None):
     raise RuntimeError(f'Timed out waiting for {url}')
 
 
+def selection_args(args):
+    if args.test:
+        return [args.test]
+    if args.last_failed:
+        return ['--last-failed', '--last-failed-no-failures', 'none']
+    return []
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--mode', choices=['parallel', 'serial', 'individual'], default='parallel')
     parser.add_argument('--test', default='')
+    parser.add_argument('--last-failed', action='store_true',
+                        help='Rerun cached failures; fail before starting the stack if none exist')
+    parser.add_argument('--fail-fast', action='store_true', help='Stop scheduling after the first failure')
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--skip-install', action='store_true')
     parser.add_argument('--artifacts-dir', type=Path, default=ROOT / 'artifacts')
@@ -178,8 +189,10 @@ def main():
     args = parser.parse_args()
     if args.mode == 'individual' and not args.test:
         parser.error('--mode individual requires --test tests/test_e2e.py::test_name')
-    if args.test and not re.fullmatch(r'tests/[A-Za-z0-9_/-]+\.py::[A-Za-z0-9_]+', args.test):
+    if args.test and not re.fullmatch(r'tests/[A-Za-z0-9_/-]+\.py::[A-Za-z0-9_]+(?:\[[^\]\r\n]+\])?', args.test):
         parser.error('--test must be a node ID under tests/')
+    if args.test and args.last_failed:
+        parser.error('--test and --last-failed cannot be combined')
     if args.workers < 1:
         parser.error('--workers must be positive')
     if any(not math.isfinite(value) or value <= 0 for value in
@@ -202,11 +215,12 @@ def execute(args, ui, api, start, preflight_seconds):
     artifacts = args.artifacts_dir.resolve()
     artifacts.mkdir(parents=True, exist_ok=True)
     for name in ['junit.xml', 'isolation.json', 'timings.json', 'versions.json',
-                 'ui.log', 'api.log', 'postgres.log', 'install.log', 'ui_build.log']:
+                 'ui.log', 'api.log', 'postgres.log', 'install.log', 'ui_build.log', 'collection.log']:
         (artifacts / name).unlink(missing_ok=True)
     shutil.rmtree(artifacts / 'playwright', ignore_errors=True)
     timing = {'started_at': datetime.now(timezone.utc).isoformat(), 'mode': args.mode,
               'workers': args.workers if args.mode == 'parallel' else 1,
+              'selection': selection_args(args), 'fail_fast': args.fail_fast,
               'stages': {'preflight': preflight_seconds}}
 
     @contextmanager
@@ -288,6 +302,10 @@ def execute(args, ui, api, start, preflight_seconds):
             with stage('install'):
                 run_command([sys.executable, str(ROOT / 'scripts/install.py'),
                              '--ui-dir', str(ui), '--api-dir', str(api)], ROOT, 'install')
+        if args.test or args.last_failed:
+            with stage('collection'):
+                run_command([sys.executable, '-m', 'pytest', '--collect-only', '-q',
+                             *selection_args(args)], ROOT, 'collection')
         with ThreadPoolExecutor(max_workers=2) as executor:
             database = executor.submit(start_db)
             try:
@@ -320,8 +338,9 @@ def execute(args, ui, api, start, preflight_seconds):
                    '--output', str(artifacts / 'playwright'), '--durations=10']
         if args.mode == 'parallel':
             command += ['-n', str(args.workers), '--dist', 'worksteal']
-        if args.test:
-            command.append(args.test)
+        command += selection_args(args)
+        if args.fail_fast:
+            command.append('--maxfail=1')
         with stage('tests'):
             test_process = subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True)
             processes.append(test_process)

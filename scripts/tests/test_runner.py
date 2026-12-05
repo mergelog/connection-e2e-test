@@ -84,6 +84,22 @@ class WorkspaceLockTests(unittest.TestCase):
                 pass
 
 
+class SelectionTests(unittest.TestCase):
+    def test_conflicting_selection_is_rejected_before_startup(self):
+        result = subprocess.run([sys.executable, str(Path(runner.__file__)), '--last-failed',
+                                 '--test', 'tests/test_e2e.py::test_create_task'],
+                                text=True, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('cannot be combined', result.stderr)
+
+    def test_selector_cannot_escape_test_directory(self):
+        result = subprocess.run([sys.executable, str(Path(runner.__file__)),
+                                 '--test', 'tests/../../outside.py::test_x'],
+                                text=True, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('node ID under tests', result.stderr)
+
+
 class TimeoutTests(unittest.TestCase):
     def test_real_hung_process_is_bounded_and_reaped(self):
         process = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'],
