@@ -1,0 +1,205 @@
+{
+  "state": "complete",
+  "completed_measurements": 27,
+  "planned_measurements": 27,
+  "workers": {
+    "1": {
+      "runs": 3,
+      "pytest_seconds": {
+        "median": 23.578,
+        "min": 23.351,
+        "max": 23.735,
+        "speedup_vs_1": 1.0,
+        "reduction_percent_vs_1": 0.0
+      },
+      "total_seconds": {
+        "median": 27.231,
+        "min": 26.967,
+        "max": 27.335,
+        "speedup_vs_1": 1.0,
+        "reduction_percent_vs_1": 0.0
+      },
+      "tests_stage_seconds": {
+        "median": 23.926,
+        "min": 23.7,
+        "max": 24.09
+      }
+    },
+    "2": {
+      "runs": 3,
+      "pytest_seconds": {
+        "median": 14.407,
+        "min": 14.249,
+        "max": 14.433,
+        "speedup_vs_1": 1.637,
+        "reduction_percent_vs_1": 38.9
+      },
+      "total_seconds": {
+        "median": 18.02,
+        "min": 17.857,
+        "max": 18.05,
+        "speedup_vs_1": 1.511,
+        "reduction_percent_vs_1": 33.83
+      },
+      "tests_stage_seconds": {
+        "median": 14.754,
+        "min": 14.602,
+        "max": 14.787
+      }
+    },
+    "3": {
+      "runs": 3,
+      "pytest_seconds": {
+        "median": 12.994,
+        "min": 12.771,
+        "max": 13.35,
+        "speedup_vs_1": 1.815,
+        "reduction_percent_vs_1": 44.89
+      },
+      "total_seconds": {
+        "median": 16.645,
+        "min": 16.287,
+        "max": 16.99,
+        "speedup_vs_1": 1.636,
+        "reduction_percent_vs_1": 38.87
+      },
+      "tests_stage_seconds": {
+        "median": 13.34,
+        "min": 13.121,
+        "max": 13.704
+      }
+    },
+    "4": {
+      "runs": 3,
+      "pytest_seconds": {
+        "median": 13.453,
+        "min": 12.778,
+        "max": 13.464,
+        "speedup_vs_1": 1.753,
+        "reduction_percent_vs_1": 42.94
+      },
+      "total_seconds": {
+        "median": 17.165,
+        "min": 16.386,
+        "max": 17.236,
+        "speedup_vs_1": 1.586,
+        "reduction_percent_vs_1": 36.97
+      },
+      "tests_stage_seconds": {
+        "median": 13.813,
+        "min": 13.121,
+        "max": 13.82
+      }
+    },
+    "5": {
+      "runs": 3,
+      "pytest_seconds": {
+        "median": 13.475,
+        "min": 13.451,
+        "max": 13.56,
+        "speedup_vs_1": 1.75,
+        "reduction_percent_vs_1": 42.85
+      },
+      "total_seconds": {
+        "median": 17.142,
+        "min": 17.06,
+        "max": 17.145,
+        "speedup_vs_1": 1.589,
+        "reduction_percent_vs_1": 37.05
+      },
+      "tests_stage_seconds": {
+        "median": 13.822,
+        "min": 13.8,
+        "max": 13.907
+      }
+    },
+    "6": {
+      "runs": 3,
+      "pytest_seconds": {
+        "median": 14.03,
+        "min": 13.894,
+        "max": 14.111,
+        "speedup_vs_1": 1.681,
+        "reduction_percent_vs_1": 40.5
+      },
+      "total_seconds": {
+        "median": 17.688,
+        "min": 17.464,
+        "max": 17.775,
+        "speedup_vs_1": 1.54,
+        "reduction_percent_vs_1": 35.04
+      },
+      "tests_stage_seconds": {
+        "median": 14.375,
+        "min": 14.244,
+        "max": 14.46
+      }
+    },
+    "7": {
+      "runs": 3,
+      "pytest_seconds": {
+        "median": 14.294,
+        "min": 14.187,
+        "max": 14.786,
+        "speedup_vs_1": 1.65,
+        "reduction_percent_vs_1": 39.38
+      },
+      "total_seconds": {
+        "median": 17.989,
+        "min": 17.784,
+        "max": 18.383,
+        "speedup_vs_1": 1.514,
+        "reduction_percent_vs_1": 33.94
+      },
+      "tests_stage_seconds": {
+        "median": 14.643,
+        "min": 14.536,
+        "max": 15.131
+      }
+    },
+    "8": {
+      "runs": 3,
+      "pytest_seconds": {
+        "median": 14.684,
+        "min": 14.625,
+        "max": 14.84,
+        "speedup_vs_1": 1.606,
+        "reduction_percent_vs_1": 37.72
+      },
+      "total_seconds": {
+        "median": 18.352,
+        "min": 18.305,
+        "max": 18.527,
+        "speedup_vs_1": 1.484,
+        "reduction_percent_vs_1": 32.61
+      },
+      "tests_stage_seconds": {
+        "median": 15.029,
+        "min": 14.97,
+        "max": 15.19
+      }
+    },
+    "9": {
+      "runs": 3,
+      "pytest_seconds": {
+        "median": 15.087,
+        "min": 14.849,
+        "max": 15.092,
+        "speedup_vs_1": 1.563,
+        "reduction_percent_vs_1": 36.01
+      },
+      "total_seconds": {
+        "median": 18.717,
+        "min": 18.496,
+        "max": 18.723,
+        "speedup_vs_1": 1.455,
+        "reduction_percent_vs_1": 31.27
+      },
+      "tests_stage_seconds": {
+        "median": 15.44,
+        "min": 15.195,
+        "max": 15.441
+      }
+    }
+  }
+}

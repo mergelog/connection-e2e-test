@@ -9,6 +9,20 @@ from psycopg.rows import dict_row
 import pytest
 
 
+def pytest_configure(config):
+    report = os.environ.get('E2E_CASE_REPORT')
+    if report and not hasattr(config, 'workerinput'):
+        from scripts.case_report import CaseReport
+        config.pluginmanager.register(CaseReport(report))
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    result = yield
+    report = result.get_result()
+    report.e2e_workload = next((name for name in ['slow', 'instant'] if item.get_closest_marker(name)), 'standard')
+
+
 @pytest.fixture
 def api():
     with httpx.Client(base_url=os.environ["API_URL"], timeout=15) as client:
@@ -22,15 +36,12 @@ def db():
 
 
 @pytest.fixture
-def sandbox(api):
+def sandbox(db):
     prefix = f"e2e-{uuid4().hex}-"
     yield prefix
-    response = api.get("/api/projects")
-    response.raise_for_status()
-    for project in response.json():
-        if project["name"].startswith(prefix):
-            response = api.delete(f"/api/projects/{project['id']}")
-            response.raise_for_status()
+    # This generated prefix contains no LIKE wildcards. Cleanup must work even
+    # when the API under test has failed; foreign keys remove dependent rows.
+    db.execute("DELETE FROM projects WHERE name LIKE %s", (prefix + "%",))
 
 
 @pytest.fixture

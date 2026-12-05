@@ -20,6 +20,12 @@ on:
       test:
         type: string
         default: ''
+      workload:
+        type: string
+        default: all
+      case_timeout:
+        type: number
+        default: 30
     secrets:
       REPOS_READ_TOKEN:
         required: false
@@ -30,6 +36,34 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
+      - name: Validate execution options before checkout and installation
+        id: options
+        env:
+          E2E_MODE: ${{ inputs.mode }}
+          E2E_WORKERS: ${{ inputs.workers }}
+          E2E_TEST: ${{ inputs.test }}
+          E2E_WORKLOAD: ${{ inputs.workload }}
+          E2E_CASE_TIMEOUT: ${{ inputs.case_timeout }}
+        shell: python
+        run: |
+          import math, os, re
+          mode, test = os.environ['E2E_MODE'], os.environ['E2E_TEST']
+          workers = float(os.environ['E2E_WORKERS'])
+          case_timeout = float(os.environ['E2E_CASE_TIMEOUT'])
+          if os.environ['E2E_WORKLOAD'] not in ['all', 'slow', 'instant']:
+              raise SystemExit('invalid workload')
+          if not math.isfinite(case_timeout) or case_timeout <= 0:
+              raise SystemExit('case_timeout must be finite and positive')
+          if not math.isfinite(workers) or not workers.is_integer() or workers < 1:
+              raise SystemExit('workers must be a finite positive integer')
+          if mode not in ['parallel', 'serial', 'individual']:
+              raise SystemExit('invalid E2E mode')
+          if mode == 'individual' and not test:
+              raise SystemExit('individual mode requires a test node ID')
+          if test and not re.fullmatch(r'tests/[A-Za-z0-9_/-]+\.py::[A-Za-z0-9_]+(?:\[[^\]\r\n]+\])?', test):
+              raise SystemExit('test must be a node ID under tests/')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'workers={int(workers)}\n')
       - name: Checkout UI
         uses: actions/checkout@v6
         with:
@@ -75,15 +109,25 @@ jobs:
         uses: actions/cache@v5
         with:
           path: connection-e2e-angular/.angular/cache
-          key: angular-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('connection-e2e-angular/package-lock.json', 'connection-e2e-angular/angular.json') }}
+          key: angular-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('connection-e2e-angular/package-lock.json', 'connection-e2e-angular/angular.json') }}-${{ hashFiles('connection-e2e-angular/src/**', 'connection-e2e-angular/public/**', 'connection-e2e-angular/tsconfig*.json') }}
+          restore-keys: |
+            angular-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('connection-e2e-angular/package-lock.json', 'connection-e2e-angular/angular.json') }}-
+      - name: Verify runner infrastructure before installing dependencies
+        shell: bash
+        run: |
+          if [ -d connection-e2e-test/scripts/tests ]; then
+            python -m unittest discover -s connection-e2e-test/scripts/tests -v
+          fi
       - name: Install dependencies concurrently
         run: python connection-e2e-test/scripts/install.py --with-deps
       - name: Run isolated full stack E2E
         env:
           E2E_MODE: ${{ inputs.mode }}
-          E2E_WORKERS: ${{ inputs.workers }}
+          E2E_WORKERS: ${{ steps.options.outputs.workers }}
           E2E_TEST: ${{ inputs.test }}
-        run: python connection-e2e-test/scripts/run.py --skip-install --mode "$E2E_MODE" --workers "$E2E_WORKERS" --test "$E2E_TEST"
+          E2E_WORKLOAD: ${{ inputs.workload }}
+          E2E_CASE_TIMEOUT: ${{ inputs.case_timeout }}
+        run: python connection-e2e-test/scripts/run.py --skip-install --mode "$E2E_MODE" --workers "$E2E_WORKERS" --test "$E2E_TEST" --workload "$E2E_WORKLOAD" --case-timeout "$E2E_CASE_TIMEOUT"
       - name: Record tested commits
         if: always()
         shell: python
@@ -103,6 +147,7 @@ jobs:
               if timing.exists():
                   data = json.loads(timing.read_text())
                   summary.write(f"- Mode: {data['mode']}, workers: {data['workers']}\n")
+                  summary.write(f"- Workload: {data.get('workload', 'all')}, case deadline: {data.get('case_timeout', 'unspecified')}s\n")
                   summary.write(f"- Runner total (including cleanup): {data['total_seconds']:.3f}s\n")
                   summary.write('\n| Stage | Seconds |\n| --- | ---: |\n')
                   for name, seconds in data['stages'].items():

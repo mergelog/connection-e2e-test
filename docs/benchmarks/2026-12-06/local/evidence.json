@@ -1,0 +1,2042 @@
+[
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "warmup-w4",
+      "workers": 4,
+      "repeat": 0,
+      "warmup": true,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:01:39.740569+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 6.552,
+      "total_seconds": 10.742,
+      "ui_build_seconds": 2.775,
+      "database_start_seconds": 1.509,
+      "server_ready_seconds": 0.424,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.534,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 0.505,
+      "load_1m_end": 1.376,
+      "tests_stage_seconds": 6.951
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:01:39.775667+00:00",
+      "mode": "parallel",
+      "workers": 4,
+      "stages": {
+        "database_start": 1.509,
+        "ui_build": 2.775,
+        "server_ready": 0.424,
+        "tests": 6.951,
+        "isolation": 0.054,
+        "cleanup": 0.534
+      },
+      "total_seconds": 10.742,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "6.552",
+        "timestamp": "2026-12-06T00:01:43.296519+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w1-run1",
+      "workers": 1,
+      "repeat": 1,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:01:50.536058+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 21.564,
+      "total_seconds": 24.655,
+      "ui_build_seconds": 1.832,
+      "database_start_seconds": 1.285,
+      "server_ready_seconds": 0.424,
+      "isolation_seconds": 0.056,
+      "cleanup_seconds": 0.496,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 1.376,
+      "load_1m_end": 1.376,
+      "tests_stage_seconds": 21.843
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:01:50.571751+00:00",
+      "mode": "parallel",
+      "workers": 1,
+      "stages": {
+        "database_start": 1.285,
+        "ui_build": 1.832,
+        "server_ready": 0.424,
+        "tests": 21.843,
+        "isolation": 0.056,
+        "cleanup": 0.496
+      },
+      "total_seconds": 24.655,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "21.564",
+        "timestamp": "2026-12-06T00:01:53.030662+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w2-run1",
+      "workers": 2,
+      "repeat": 1,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:02:15.245244+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 11.012,
+      "total_seconds": 14.116,
+      "ui_build_seconds": 1.827,
+      "database_start_seconds": 1.329,
+      "server_ready_seconds": 0.422,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.517,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 1.376,
+      "load_1m_end": 2.224,
+      "tests_stage_seconds": 11.29
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:02:15.280137+00:00",
+      "mode": "parallel",
+      "workers": 2,
+      "stages": {
+        "database_start": 1.329,
+        "ui_build": 1.827,
+        "server_ready": 0.422,
+        "tests": 11.29,
+        "isolation": 0.054,
+        "cleanup": 0.517
+      },
+      "total_seconds": 14.116,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "11.012",
+        "timestamp": "2026-12-06T00:02:17.736187+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w3-run1",
+      "workers": 3,
+      "repeat": 1,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:02:29.414080+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 8.032,
+      "total_seconds": 11.065,
+      "ui_build_seconds": 1.818,
+      "database_start_seconds": 1.317,
+      "server_ready_seconds": 0.425,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.471,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 2.224,
+      "load_1m_end": 2.516,
+      "tests_stage_seconds": 8.293
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:02:29.450206+00:00",
+      "mode": "parallel",
+      "workers": 3,
+      "stages": {
+        "database_start": 1.317,
+        "ui_build": 1.818,
+        "server_ready": 0.425,
+        "tests": 8.293,
+        "isolation": 0.054,
+        "cleanup": 0.471
+      },
+      "total_seconds": 11.065,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "8.032",
+        "timestamp": "2026-12-06T00:02:31.892734+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w4-run1",
+      "workers": 4,
+      "repeat": 1,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:02:40.533278+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 6.285,
+      "total_seconds": 9.325,
+      "ui_build_seconds": 1.785,
+      "database_start_seconds": 1.323,
+      "server_ready_seconds": 0.423,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.502,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 2.516,
+      "load_1m_end": 2.597,
+      "tests_stage_seconds": 6.557
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:02:40.569178+00:00",
+      "mode": "parallel",
+      "workers": 4,
+      "stages": {
+        "database_start": 1.323,
+        "ui_build": 1.785,
+        "server_ready": 0.423,
+        "tests": 6.557,
+        "isolation": 0.054,
+        "cleanup": 0.502
+      },
+      "total_seconds": 9.325,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "6.285",
+        "timestamp": "2026-12-06T00:02:42.984650+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w4-run2",
+      "workers": 4,
+      "repeat": 2,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:02:49.913222+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 6.399,
+      "total_seconds": 9.454,
+      "ui_build_seconds": 1.811,
+      "database_start_seconds": 1.314,
+      "server_ready_seconds": 0.425,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.491,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 2.597,
+      "load_1m_end": 3.409,
+      "tests_stage_seconds": 6.668
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:02:49.949560+00:00",
+      "mode": "parallel",
+      "workers": 4,
+      "stages": {
+        "database_start": 1.314,
+        "ui_build": 1.811,
+        "server_ready": 0.425,
+        "tests": 6.668,
+        "isolation": 0.054,
+        "cleanup": 0.491
+      },
+      "total_seconds": 9.454,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "6.399",
+        "timestamp": "2026-12-06T00:02:52.391785+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w3-run2",
+      "workers": 3,
+      "repeat": 2,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:02:59.423304+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 8.1,
+      "total_seconds": 11.137,
+      "ui_build_seconds": 1.788,
+      "database_start_seconds": 1.302,
+      "server_ready_seconds": 0.425,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.495,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 3.409,
+      "load_1m_end": 3.581,
+      "tests_stage_seconds": 8.37
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:02:59.458829+00:00",
+      "mode": "parallel",
+      "workers": 3,
+      "stages": {
+        "database_start": 1.302,
+        "ui_build": 1.788,
+        "server_ready": 0.425,
+        "tests": 8.37,
+        "isolation": 0.054,
+        "cleanup": 0.495
+      },
+      "total_seconds": 11.137,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "8.100",
+        "timestamp": "2026-12-06T00:03:01.876892+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w2-run2",
+      "workers": 2,
+      "repeat": 2,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:03:10.614737+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 11.397,
+      "total_seconds": 14.428,
+      "ui_build_seconds": 1.762,
+      "database_start_seconds": 1.314,
+      "server_ready_seconds": 0.424,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.518,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 3.581,
+      "load_1m_end": 3.249,
+      "tests_stage_seconds": 11.664
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:03:10.650394+00:00",
+      "mode": "parallel",
+      "workers": 2,
+      "stages": {
+        "database_start": 1.314,
+        "ui_build": 1.762,
+        "server_ready": 0.424,
+        "tests": 11.664,
+        "isolation": 0.055,
+        "cleanup": 0.518
+      },
+      "total_seconds": 14.428,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "11.397",
+        "timestamp": "2026-12-06T00:03:13.040121+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w1-run2",
+      "workers": 1,
+      "repeat": 2,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:03:25.098463+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 21.761,
+      "total_seconds": 24.83,
+      "ui_build_seconds": 1.786,
+      "database_start_seconds": 1.314,
+      "server_ready_seconds": 0.425,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.52,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 3.249,
+      "load_1m_end": 2.732,
+      "tests_stage_seconds": 22.041
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:03:25.134086+00:00",
+      "mode": "parallel",
+      "workers": 1,
+      "stages": {
+        "database_start": 1.314,
+        "ui_build": 1.786,
+        "server_ready": 0.425,
+        "tests": 22.041,
+        "isolation": 0.054,
+        "cleanup": 0.52
+      },
+      "total_seconds": 24.83,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "21.761",
+        "timestamp": "2026-12-06T00:03:27.557031+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w2-run3",
+      "workers": 2,
+      "repeat": 3,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:03:49.982069+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 11.323,
+      "total_seconds": 14.364,
+      "ui_build_seconds": 1.813,
+      "database_start_seconds": 1.336,
+      "server_ready_seconds": 0.419,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.465,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 2.732,
+      "load_1m_end": 2.558,
+      "tests_stage_seconds": 11.607
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:03:50.017057+00:00",
+      "mode": "parallel",
+      "workers": 2,
+      "stages": {
+        "database_start": 1.336,
+        "ui_build": 1.813,
+        "server_ready": 0.419,
+        "tests": 11.607,
+        "isolation": 0.055,
+        "cleanup": 0.465
+      },
+      "total_seconds": 14.364,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "11.323",
+        "timestamp": "2026-12-06T00:03:52.464432+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w4-run3",
+      "workers": 4,
+      "repeat": 3,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:04:04.399605+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 6.459,
+      "total_seconds": 9.58,
+      "ui_build_seconds": 1.826,
+      "database_start_seconds": 1.315,
+      "server_ready_seconds": 0.425,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.542,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 2.558,
+      "load_1m_end": 2.975,
+      "tests_stage_seconds": 6.728
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:04:04.435675+00:00",
+      "mode": "parallel",
+      "workers": 4,
+      "stages": {
+        "database_start": 1.315,
+        "ui_build": 1.826,
+        "server_ready": 0.425,
+        "tests": 6.728,
+        "isolation": 0.054,
+        "cleanup": 0.542
+      },
+      "total_seconds": 9.58,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "6.459",
+        "timestamp": "2026-12-06T00:04:06.891986+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w1-run3",
+      "workers": 1,
+      "repeat": 3,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:04:14.034745+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 21.545,
+      "total_seconds": 24.678,
+      "ui_build_seconds": 1.817,
+      "database_start_seconds": 1.342,
+      "server_ready_seconds": 0.427,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.557,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 2.975,
+      "load_1m_end": 2.357,
+      "tests_stage_seconds": 21.819
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:04:14.070372+00:00",
+      "mode": "parallel",
+      "workers": 1,
+      "stages": {
+        "database_start": 1.342,
+        "ui_build": 1.817,
+        "server_ready": 0.427,
+        "tests": 21.819,
+        "isolation": 0.054,
+        "cleanup": 0.557
+      },
+      "total_seconds": 24.678,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "21.545",
+        "timestamp": "2026-12-06T00:04:16.518778+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-1-4",
+    "result": {
+      "label": "w3-run3",
+      "workers": 3,
+      "repeat": 3,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:04:38.768895+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 8.153,
+      "total_seconds": 11.285,
+      "ui_build_seconds": 1.847,
+      "database_start_seconds": 1.325,
+      "server_ready_seconds": 0.424,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.528,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 2.357,
+      "load_1m_end": 2.289,
+      "tests_stage_seconds": 8.426
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:04:38.804299+00:00",
+      "mode": "parallel",
+      "workers": 3,
+      "stages": {
+        "database_start": 1.325,
+        "ui_build": 1.847,
+        "server_ready": 0.424,
+        "tests": 8.426,
+        "isolation": 0.055,
+        "cleanup": 0.528
+      },
+      "total_seconds": 11.285,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "8.153",
+        "timestamp": "2026-12-06T00:04:41.281079+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-5-7",
+    "result": {
+      "label": "warmup-w7",
+      "workers": 7,
+      "repeat": 0,
+      "warmup": true,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:06:06.296107+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 4.853,
+      "total_seconds": 7.951,
+      "ui_build_seconds": 1.791,
+      "database_start_seconds": 1.31,
+      "server_ready_seconds": 0.424,
+      "isolation_seconds": 0.053,
+      "cleanup_seconds": 0.568,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 0.652,
+      "load_1m_end": 0.786,
+      "tests_stage_seconds": 5.11
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:06:06.331986+00:00",
+      "mode": "parallel",
+      "workers": 7,
+      "stages": {
+        "database_start": 1.31,
+        "ui_build": 1.791,
+        "server_ready": 0.424,
+        "tests": 5.11,
+        "isolation": 0.053,
+        "cleanup": 0.568
+      },
+      "total_seconds": 7.951,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "4.853",
+        "timestamp": "2026-12-06T00:06:08.747270+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-5-7",
+    "result": {
+      "label": "w5-run1",
+      "workers": 5,
+      "repeat": 1,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:06:14.301811+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 5.549,
+      "total_seconds": 8.557,
+      "ui_build_seconds": 1.784,
+      "database_start_seconds": 1.335,
+      "server_ready_seconds": 0.417,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.482,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 0.786,
+      "load_1m_end": 1.044,
+      "tests_stage_seconds": 5.813
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:06:14.337093+00:00",
+      "mode": "parallel",
+      "workers": 5,
+      "stages": {
+        "database_start": 1.335,
+        "ui_build": 1.784,
+        "server_ready": 0.417,
+        "tests": 5.813,
+        "isolation": 0.054,
+        "cleanup": 0.482
+      },
+      "total_seconds": 8.557,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "5.549",
+        "timestamp": "2026-12-06T00:06:16.740697+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-5-7",
+    "result": {
+      "label": "w6-run1",
+      "workers": 6,
+      "repeat": 1,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:06:22.910835+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 5.173,
+      "total_seconds": 8.236,
+      "ui_build_seconds": 1.758,
+      "database_start_seconds": 1.31,
+      "server_ready_seconds": 0.425,
+      "isolation_seconds": 0.059,
+      "cleanup_seconds": 0.556,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 1.044,
+      "load_1m_end": 1.512,
+      "tests_stage_seconds": 5.433
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:06:22.946001+00:00",
+      "mode": "parallel",
+      "workers": 6,
+      "stages": {
+        "database_start": 1.31,
+        "ui_build": 1.758,
+        "server_ready": 0.425,
+        "tests": 5.433,
+        "isolation": 0.059,
+        "cleanup": 0.556
+      },
+      "total_seconds": 8.236,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "5.173",
+        "timestamp": "2026-12-06T00:06:25.329877+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-5-7",
+    "result": {
+      "label": "w7-run1",
+      "workers": 7,
+      "repeat": 1,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:06:31.201591+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 4.95,
+      "total_seconds": 7.951,
+      "ui_build_seconds": 1.778,
+      "database_start_seconds": 1.312,
+      "server_ready_seconds": 0.42,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.476,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 1.512,
+      "load_1m_end": 1.513,
+      "tests_stage_seconds": 5.217
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:06:31.237202+00:00",
+      "mode": "parallel",
+      "workers": 7,
+      "stages": {
+        "database_start": 1.312,
+        "ui_build": 1.778,
+        "server_ready": 0.42,
+        "tests": 5.217,
+        "isolation": 0.055,
+        "cleanup": 0.476
+      },
+      "total_seconds": 7.951,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "4.950",
+        "timestamp": "2026-12-06T00:06:33.637894+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-5-7",
+    "result": {
+      "label": "w6-run2",
+      "workers": 6,
+      "repeat": 2,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:06:39.208031+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 5.061,
+      "total_seconds": 8.112,
+      "ui_build_seconds": 1.758,
+      "database_start_seconds": 1.313,
+      "server_ready_seconds": 0.421,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.541,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 1.513,
+      "load_1m_end": 2.033,
+      "tests_stage_seconds": 5.332
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:06:39.243536+00:00",
+      "mode": "parallel",
+      "workers": 6,
+      "stages": {
+        "database_start": 1.313,
+        "ui_build": 1.758,
+        "server_ready": 0.421,
+        "tests": 5.332,
+        "isolation": 0.055,
+        "cleanup": 0.541
+      },
+      "total_seconds": 8.112,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "5.061",
+        "timestamp": "2026-12-06T00:06:41.632026+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-5-7",
+    "result": {
+      "label": "w7-run2",
+      "workers": 7,
+      "repeat": 2,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:06:47.372399+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 4.858,
+      "total_seconds": 7.886,
+      "ui_build_seconds": 1.774,
+      "database_start_seconds": 1.301,
+      "server_ready_seconds": 0.425,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.504,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 2.033,
+      "load_1m_end": 3.143,
+      "tests_stage_seconds": 5.123
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:06:47.407454+00:00",
+      "mode": "parallel",
+      "workers": 7,
+      "stages": {
+        "database_start": 1.301,
+        "ui_build": 1.774,
+        "server_ready": 0.425,
+        "tests": 5.123,
+        "isolation": 0.055,
+        "cleanup": 0.504
+      },
+      "total_seconds": 7.886,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "4.858",
+        "timestamp": "2026-12-06T00:06:49.808081+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-5-7",
+    "result": {
+      "label": "w5-run2",
+      "workers": 5,
+      "repeat": 2,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:06:55.314197+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 5.583,
+      "total_seconds": 8.566,
+      "ui_build_seconds": 1.774,
+      "database_start_seconds": 1.33,
+      "server_ready_seconds": 0.425,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.461,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 3.143,
+      "load_1m_end": 3.669,
+      "tests_stage_seconds": 5.846
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:06:55.350405+00:00",
+      "mode": "parallel",
+      "workers": 5,
+      "stages": {
+        "database_start": 1.33,
+        "ui_build": 1.774,
+        "server_ready": 0.425,
+        "tests": 5.846,
+        "isolation": 0.055,
+        "cleanup": 0.461
+      },
+      "total_seconds": 8.566,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "5.583",
+        "timestamp": "2026-12-06T00:06:57.751277+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-5-7",
+    "result": {
+      "label": "w7-run3",
+      "workers": 7,
+      "repeat": 3,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:07:03.934397+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 5.21,
+      "total_seconds": 8.208,
+      "ui_build_seconds": 1.799,
+      "database_start_seconds": 1.326,
+      "server_ready_seconds": 0.424,
+      "isolation_seconds": 0.056,
+      "cleanup_seconds": 0.448,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 3.669,
+      "load_1m_end": 4.497,
+      "tests_stage_seconds": 5.476
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:07:03.969501+00:00",
+      "mode": "parallel",
+      "workers": 7,
+      "stages": {
+        "database_start": 1.326,
+        "ui_build": 1.799,
+        "server_ready": 0.424,
+        "tests": 5.476,
+        "isolation": 0.056,
+        "cleanup": 0.448
+      },
+      "total_seconds": 8.208,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "5.210",
+        "timestamp": "2026-12-06T00:07:06.395199+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-5-7",
+    "result": {
+      "label": "w5-run3",
+      "workers": 5,
+      "repeat": 3,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:07:12.197274+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 5.694,
+      "total_seconds": 8.752,
+      "ui_build_seconds": 1.817,
+      "database_start_seconds": 1.313,
+      "server_ready_seconds": 0.424,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.488,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 4.497,
+      "load_1m_end": 4.353,
+      "tests_stage_seconds": 5.963
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:07:12.233311+00:00",
+      "mode": "parallel",
+      "workers": 5,
+      "stages": {
+        "database_start": 1.313,
+        "ui_build": 1.817,
+        "server_ready": 0.424,
+        "tests": 5.963,
+        "isolation": 0.055,
+        "cleanup": 0.488
+      },
+      "total_seconds": 8.752,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "5.694",
+        "timestamp": "2026-12-06T00:07:14.679070+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-5-7",
+    "result": {
+      "label": "w6-run3",
+      "workers": 6,
+      "repeat": 3,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:07:21.003977+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 5.325,
+      "total_seconds": 8.398,
+      "ui_build_seconds": 1.804,
+      "database_start_seconds": 1.329,
+      "server_ready_seconds": 0.422,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.523,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 4.353,
+      "load_1m_end": 4.645,
+      "tests_stage_seconds": 5.588
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:07:21.039168+00:00",
+      "mode": "parallel",
+      "workers": 6,
+      "stages": {
+        "database_start": 1.329,
+        "ui_build": 1.804,
+        "server_ready": 0.422,
+        "tests": 5.588,
+        "isolation": 0.055,
+        "cleanup": 0.523
+      },
+      "total_seconds": 8.398,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "5.325",
+        "timestamp": "2026-12-06T00:07:23.467018+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-8-9",
+    "result": {
+      "label": "warmup-w9",
+      "workers": 9,
+      "repeat": 0,
+      "warmup": true,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:14:33.825004+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 5.149,
+      "total_seconds": 8.169,
+      "ui_build_seconds": 1.804,
+      "database_start_seconds": 1.349,
+      "server_ready_seconds": 0.425,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.469,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 0.417,
+      "load_1m_end": 2.466,
+      "tests_stage_seconds": 5.411
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:14:33.860129+00:00",
+      "mode": "parallel",
+      "workers": 9,
+      "stages": {
+        "database_start": 1.349,
+        "ui_build": 1.804,
+        "server_ready": 0.425,
+        "tests": 5.411,
+        "isolation": 0.055,
+        "cleanup": 0.469
+      },
+      "total_seconds": 8.169,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "5.149",
+        "timestamp": "2026-12-06T00:14:36.288624+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-8-9",
+    "result": {
+      "label": "w8-run1",
+      "workers": 8,
+      "repeat": 1,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:14:42.048256+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 4.705,
+      "total_seconds": 7.749,
+      "ui_build_seconds": 1.817,
+      "database_start_seconds": 1.32,
+      "server_ready_seconds": 0.427,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.471,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 2.466,
+      "load_1m_end": 3.842,
+      "tests_stage_seconds": 4.971
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:14:42.084613+00:00",
+      "mode": "parallel",
+      "workers": 8,
+      "stages": {
+        "database_start": 1.32,
+        "ui_build": 1.817,
+        "server_ready": 0.427,
+        "tests": 4.971,
+        "isolation": 0.054,
+        "cleanup": 0.471
+      },
+      "total_seconds": 7.749,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "4.705",
+        "timestamp": "2026-12-06T00:14:44.539897+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-8-9",
+    "result": {
+      "label": "w9-run1",
+      "workers": 9,
+      "repeat": 1,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:14:49.852042+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 5.127,
+      "total_seconds": 8.143,
+      "ui_build_seconds": 1.772,
+      "database_start_seconds": 1.317,
+      "server_ready_seconds": 0.419,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.501,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 3.842,
+      "load_1m_end": 4.655,
+      "tests_stage_seconds": 5.392
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:14:49.887120+00:00",
+      "mode": "parallel",
+      "workers": 9,
+      "stages": {
+        "database_start": 1.317,
+        "ui_build": 1.772,
+        "server_ready": 0.419,
+        "tests": 5.392,
+        "isolation": 0.054,
+        "cleanup": 0.501
+      },
+      "total_seconds": 8.143,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "5.127",
+        "timestamp": "2026-12-06T00:14:52.282752+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-8-9",
+    "result": {
+      "label": "w9-run2",
+      "workers": 9,
+      "repeat": 2,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:14:58.048980+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 5.005,
+      "total_seconds": 8.03,
+      "ui_build_seconds": 1.771,
+      "database_start_seconds": 1.308,
+      "server_ready_seconds": 0.423,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.502,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 4.655,
+      "load_1m_end": 6.131,
+      "tests_stage_seconds": 5.274
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:14:58.084470+00:00",
+      "mode": "parallel",
+      "workers": 9,
+      "stages": {
+        "database_start": 1.308,
+        "ui_build": 1.771,
+        "server_ready": 0.423,
+        "tests": 5.274,
+        "isolation": 0.055,
+        "cleanup": 0.502
+      },
+      "total_seconds": 8.03,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "5.005",
+        "timestamp": "2026-12-06T00:15:00.489142+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-8-9",
+    "result": {
+      "label": "w8-run2",
+      "workers": 8,
+      "repeat": 2,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:15:06.132777+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 4.801,
+      "total_seconds": 7.824,
+      "ui_build_seconds": 1.795,
+      "database_start_seconds": 1.308,
+      "server_ready_seconds": 0.424,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.478,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 6.131,
+      "load_1m_end": 5.409,
+      "tests_stage_seconds": 5.067
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:15:06.167985+00:00",
+      "mode": "parallel",
+      "workers": 8,
+      "stages": {
+        "database_start": 1.308,
+        "ui_build": 1.795,
+        "server_ready": 0.424,
+        "tests": 5.067,
+        "isolation": 0.054,
+        "cleanup": 0.478
+      },
+      "total_seconds": 7.824,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "4.801",
+        "timestamp": "2026-12-06T00:15:08.590497+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-8-9",
+    "result": {
+      "label": "w8-run3",
+      "workers": 8,
+      "repeat": 3,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:15:14.010987+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 4.94,
+      "total_seconds": 7.931,
+      "ui_build_seconds": 1.818,
+      "database_start_seconds": 1.355,
+      "server_ready_seconds": 0.419,
+      "isolation_seconds": 0.055,
+      "cleanup_seconds": 0.417,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 5.409,
+      "load_1m_end": 6.897,
+      "tests_stage_seconds": 5.217
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:15:14.046921+00:00",
+      "mode": "parallel",
+      "workers": 8,
+      "stages": {
+        "database_start": 1.355,
+        "ui_build": 1.818,
+        "server_ready": 0.419,
+        "tests": 5.217,
+        "isolation": 0.055,
+        "cleanup": 0.417
+      },
+      "total_seconds": 7.931,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "4.940",
+        "timestamp": "2026-12-06T00:15:16.497452+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  },
+  {
+    "source": "workers-8-9",
+    "result": {
+      "label": "w9-run3",
+      "workers": 9,
+      "repeat": 3,
+      "warmup": false,
+      "valid": true,
+      "started_at_utc": "2026-12-05T15:15:21.997763+00:00",
+      "exit_code": 0,
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "pytest_seconds": 5.055,
+      "total_seconds": 8.047,
+      "ui_build_seconds": 1.819,
+      "database_start_seconds": 1.319,
+      "server_ready_seconds": 0.423,
+      "isolation_seconds": 0.054,
+      "cleanup_seconds": 0.415,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "load_1m_start": 6.897,
+      "load_1m_end": 7.752,
+      "tests_stage_seconds": 5.331
+    },
+    "timings": {
+      "started_at": "2026-12-05T15:15:22.033322+00:00",
+      "mode": "parallel",
+      "workers": 9,
+      "stages": {
+        "database_start": 1.319,
+        "ui_build": 1.819,
+        "server_ready": 0.423,
+        "tests": 5.331,
+        "isolation": 0.054,
+        "cleanup": 0.415
+      },
+      "total_seconds": 8.047,
+      "exit_code": 0
+    },
+    "isolation": {
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "remaining_comments": 0,
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "versions": {
+      "ui": "fa0a94f0a3d99b9e8e1f9a25169ef0c9ab1e4a20",
+      "api": "a04cc5feb79a4b78add4425b048029bfa0f54e7e",
+      "e2e": "a01313031cfc86179a7f70c2c8e271222d461267",
+      "postgres_image": "postgres:18.7"
+    },
+    "junit_suites": [
+      {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "50",
+        "time": "5.055",
+        "timestamp": "2026-12-06T00:15:24.486691+09:00",
+        "hostname": "hmhome"
+      }
+    ]
+  }
+]

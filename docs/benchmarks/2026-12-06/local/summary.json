@@ -1,0 +1,318 @@
+{
+  "state": "complete",
+  "sources": [
+    "workers-1-4",
+    "workers-5-7",
+    "workers-8-9"
+  ],
+  "workers": {
+    "1": {
+      "runs": 3,
+      "total_seconds": {
+        "median": 24.678,
+        "min": 24.655,
+        "max": 24.83,
+        "speedup_vs_1": 1.0,
+        "reduction_percent_vs_1": 0.0,
+        "speedup_vs_4": 0.383,
+        "reduction_percent_vs_4": -161.03,
+        "speedup_vs_7": 0.322,
+        "reduction_percent_vs_7": -210.38,
+        "speedup_vs_8": 0.317,
+        "reduction_percent_vs_8": -215.41
+      },
+      "pytest_seconds": {
+        "median": 21.564,
+        "min": 21.545,
+        "max": 21.761,
+        "speedup_vs_1": 1.0,
+        "reduction_percent_vs_1": 0.0,
+        "speedup_vs_4": 0.297,
+        "reduction_percent_vs_4": -236.99,
+        "speedup_vs_7": 0.23,
+        "reduction_percent_vs_7": -335.64,
+        "speedup_vs_8": 0.223,
+        "reduction_percent_vs_8": -349.16
+      },
+      "tests_stage_seconds": {
+        "median": 21.843,
+        "min": 21.819,
+        "max": 22.041
+      }
+    },
+    "2": {
+      "runs": 3,
+      "total_seconds": {
+        "median": 14.364,
+        "min": 14.116,
+        "max": 14.428,
+        "speedup_vs_1": 1.718,
+        "reduction_percent_vs_1": 41.79,
+        "speedup_vs_4": 0.658,
+        "reduction_percent_vs_4": -51.94,
+        "speedup_vs_7": 0.554,
+        "reduction_percent_vs_7": -80.66,
+        "speedup_vs_8": 0.545,
+        "reduction_percent_vs_8": -83.59
+      },
+      "pytest_seconds": {
+        "median": 11.323,
+        "min": 11.012,
+        "max": 11.397,
+        "speedup_vs_1": 1.904,
+        "reduction_percent_vs_1": 47.49,
+        "speedup_vs_4": 0.565,
+        "reduction_percent_vs_4": -76.95,
+        "speedup_vs_7": 0.437,
+        "reduction_percent_vs_7": -128.75,
+        "speedup_vs_8": 0.424,
+        "reduction_percent_vs_8": -135.85
+      },
+      "tests_stage_seconds": {
+        "median": 11.607,
+        "min": 11.29,
+        "max": 11.664
+      }
+    },
+    "3": {
+      "runs": 3,
+      "total_seconds": {
+        "median": 11.137,
+        "min": 11.065,
+        "max": 11.285,
+        "speedup_vs_1": 2.216,
+        "reduction_percent_vs_1": 54.87,
+        "speedup_vs_4": 0.849,
+        "reduction_percent_vs_4": -17.8,
+        "speedup_vs_7": 0.714,
+        "reduction_percent_vs_7": -40.07,
+        "speedup_vs_8": 0.703,
+        "reduction_percent_vs_8": -42.34
+      },
+      "pytest_seconds": {
+        "median": 8.1,
+        "min": 8.032,
+        "max": 8.153,
+        "speedup_vs_1": 2.662,
+        "reduction_percent_vs_1": 62.44,
+        "speedup_vs_4": 0.79,
+        "reduction_percent_vs_4": -26.58,
+        "speedup_vs_7": 0.611,
+        "reduction_percent_vs_7": -63.64,
+        "speedup_vs_8": 0.593,
+        "reduction_percent_vs_8": -68.71
+      },
+      "tests_stage_seconds": {
+        "median": 8.37,
+        "min": 8.293,
+        "max": 8.426
+      }
+    },
+    "4": {
+      "runs": 3,
+      "total_seconds": {
+        "median": 9.454,
+        "min": 9.325,
+        "max": 9.58,
+        "speedup_vs_1": 2.61,
+        "reduction_percent_vs_1": 61.69,
+        "speedup_vs_4": 1.0,
+        "reduction_percent_vs_4": 0.0,
+        "speedup_vs_7": 0.841,
+        "reduction_percent_vs_7": -18.9,
+        "speedup_vs_8": 0.828,
+        "reduction_percent_vs_8": -20.83
+      },
+      "pytest_seconds": {
+        "median": 6.399,
+        "min": 6.285,
+        "max": 6.459,
+        "speedup_vs_1": 3.37,
+        "reduction_percent_vs_1": 70.33,
+        "speedup_vs_4": 1.0,
+        "reduction_percent_vs_4": 0.0,
+        "speedup_vs_7": 0.774,
+        "reduction_percent_vs_7": -29.27,
+        "speedup_vs_8": 0.75,
+        "reduction_percent_vs_8": -33.28
+      },
+      "tests_stage_seconds": {
+        "median": 6.668,
+        "min": 6.557,
+        "max": 6.728
+      }
+    },
+    "5": {
+      "runs": 3,
+      "total_seconds": {
+        "median": 8.566,
+        "min": 8.557,
+        "max": 8.752,
+        "speedup_vs_1": 2.881,
+        "reduction_percent_vs_1": 65.29,
+        "speedup_vs_4": 1.104,
+        "reduction_percent_vs_4": 9.39,
+        "speedup_vs_7": 0.928,
+        "reduction_percent_vs_7": -7.73,
+        "speedup_vs_8": 0.913,
+        "reduction_percent_vs_8": -9.48
+      },
+      "pytest_seconds": {
+        "median": 5.583,
+        "min": 5.549,
+        "max": 5.694,
+        "speedup_vs_1": 3.862,
+        "reduction_percent_vs_1": 74.11,
+        "speedup_vs_4": 1.146,
+        "reduction_percent_vs_4": 12.75,
+        "speedup_vs_7": 0.887,
+        "reduction_percent_vs_7": -12.79,
+        "speedup_vs_8": 0.86,
+        "reduction_percent_vs_8": -16.29
+      },
+      "tests_stage_seconds": {
+        "median": 5.846,
+        "min": 5.813,
+        "max": 5.963
+      }
+    },
+    "6": {
+      "runs": 3,
+      "total_seconds": {
+        "median": 8.236,
+        "min": 8.112,
+        "max": 8.398,
+        "speedup_vs_1": 2.996,
+        "reduction_percent_vs_1": 66.63,
+        "speedup_vs_4": 1.148,
+        "reduction_percent_vs_4": 12.88,
+        "speedup_vs_7": 0.965,
+        "reduction_percent_vs_7": -3.58,
+        "speedup_vs_8": 0.95,
+        "reduction_percent_vs_8": -5.27
+      },
+      "pytest_seconds": {
+        "median": 5.173,
+        "min": 5.061,
+        "max": 5.325,
+        "speedup_vs_1": 4.169,
+        "reduction_percent_vs_1": 76.01,
+        "speedup_vs_4": 1.237,
+        "reduction_percent_vs_4": 19.16,
+        "speedup_vs_7": 0.957,
+        "reduction_percent_vs_7": -4.51,
+        "speedup_vs_8": 0.928,
+        "reduction_percent_vs_8": -7.75
+      },
+      "tests_stage_seconds": {
+        "median": 5.433,
+        "min": 5.332,
+        "max": 5.588
+      }
+    },
+    "7": {
+      "runs": 3,
+      "total_seconds": {
+        "median": 7.951,
+        "min": 7.886,
+        "max": 8.208,
+        "speedup_vs_1": 3.104,
+        "reduction_percent_vs_1": 67.78,
+        "speedup_vs_4": 1.189,
+        "reduction_percent_vs_4": 15.9,
+        "speedup_vs_7": 1.0,
+        "reduction_percent_vs_7": 0.0,
+        "speedup_vs_8": 0.984,
+        "reduction_percent_vs_8": -1.62
+      },
+      "pytest_seconds": {
+        "median": 4.95,
+        "min": 4.858,
+        "max": 5.21,
+        "speedup_vs_1": 4.356,
+        "reduction_percent_vs_1": 77.05,
+        "speedup_vs_4": 1.293,
+        "reduction_percent_vs_4": 22.64,
+        "speedup_vs_7": 1.0,
+        "reduction_percent_vs_7": 0.0,
+        "speedup_vs_8": 0.97,
+        "reduction_percent_vs_8": -3.1
+      },
+      "tests_stage_seconds": {
+        "median": 5.217,
+        "min": 5.123,
+        "max": 5.476
+      }
+    },
+    "8": {
+      "runs": 3,
+      "total_seconds": {
+        "median": 7.824,
+        "min": 7.749,
+        "max": 7.931,
+        "speedup_vs_1": 3.154,
+        "reduction_percent_vs_1": 68.3,
+        "speedup_vs_4": 1.208,
+        "reduction_percent_vs_4": 17.24,
+        "speedup_vs_7": 1.016,
+        "reduction_percent_vs_7": 1.6,
+        "speedup_vs_8": 1.0,
+        "reduction_percent_vs_8": 0.0
+      },
+      "pytest_seconds": {
+        "median": 4.801,
+        "min": 4.705,
+        "max": 4.94,
+        "speedup_vs_1": 4.492,
+        "reduction_percent_vs_1": 77.74,
+        "speedup_vs_4": 1.333,
+        "reduction_percent_vs_4": 24.97,
+        "speedup_vs_7": 1.031,
+        "reduction_percent_vs_7": 3.01,
+        "speedup_vs_8": 1.0,
+        "reduction_percent_vs_8": 0.0
+      },
+      "tests_stage_seconds": {
+        "median": 5.067,
+        "min": 4.971,
+        "max": 5.217
+      }
+    },
+    "9": {
+      "runs": 3,
+      "total_seconds": {
+        "median": 8.047,
+        "min": 8.03,
+        "max": 8.143,
+        "speedup_vs_1": 3.067,
+        "reduction_percent_vs_1": 67.39,
+        "speedup_vs_4": 1.175,
+        "reduction_percent_vs_4": 14.88,
+        "speedup_vs_7": 0.988,
+        "reduction_percent_vs_7": -1.21,
+        "speedup_vs_8": 0.972,
+        "reduction_percent_vs_8": -2.85
+      },
+      "pytest_seconds": {
+        "median": 5.055,
+        "min": 5.005,
+        "max": 5.127,
+        "speedup_vs_1": 4.266,
+        "reduction_percent_vs_1": 76.56,
+        "speedup_vs_4": 1.266,
+        "reduction_percent_vs_4": 21.0,
+        "speedup_vs_7": 0.979,
+        "reduction_percent_vs_7": -2.12,
+        "speedup_vs_8": 0.95,
+        "reduction_percent_vs_8": -5.29
+      },
+      "tests_stage_seconds": {
+        "median": 5.331,
+        "min": 5.274,
+        "max": 5.392
+      }
+    }
+  },
+  "completed_measurements": 27,
+  "warmups": 3
+}

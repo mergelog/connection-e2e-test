@@ -30,6 +30,8 @@ class Handler(SimpleHTTPRequestHandler):
             body = response.read()
             self.send_response(response.status)
             self.send_header('Content-Type', response.headers.get('Content-Type', 'application/json'))
+            if response.headers.get('Content-Disposition'):
+                self.send_header('Content-Disposition', response.headers['Content-Disposition'])
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
             if self.command != 'HEAD':
