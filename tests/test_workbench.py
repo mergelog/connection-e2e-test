@@ -51,11 +51,12 @@ class DeliveryGate:
 
     def release(self, index, status=None):
         route, response = self.held[index]
-        with self.page.expect_response(lambda r: r.url == route.request.url and r.request.method == self.method):
+        with self.page.expect_response(lambda r: r.url == route.request.url and r.request.method == self.method) as delivered:
             if status:
                 route.fulfill(status=status, json={'detail': 'injected delivery failure'})
             else:
                 route.fulfill(response=response)
+        delivered.value.finished()  # Headers alone do not prove the response body arrived.
         self.released.add(index)
         frame_barrier(self.page)
 

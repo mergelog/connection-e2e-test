@@ -136,7 +136,7 @@ UI/APIの手動workflowの`e2e_ref`はrunnerコードを指定し、共通workfl
 
 ## 異なる処理時間・外部連携を含む追加100ケース
 
-既存50ケースに `tests/test_operations.py` の100ケースを加え、合計150ケースです。外部HTTP成功/エラー/不正データ/再試行、3秒の処理、5秒の応答期限、画面離脱中の処理と再送、二画面からの同時取込、CSVファイル入出力と原子性、一括変更、共有メモの更新競合、HTTP送信なしの即時入力検査を含みます。
+既存50ケース、`tests/test_operations.py` の100ケース、`tests/test_workbench.py` の24ケースを合わせて174ケースです。外部HTTP成功/エラー/不正データ/再試行、3秒の処理、5秒の応答期限、画面離脱中の処理と再送、二画面からの同時取込、CSVファイル入出力と原子性、一括変更、共有メモの更新競合、HTTP送信なしの即時入力検査を含みます。
 
 `scripts/mock_external.py` をrunnerの所有プロセスとして起動し、Angular→API→実際のHTTP→mock→DBを検証します。sourceはケースごとのUUID付きで、再試行回数はproject/sourceごとに分離します。mockログは `external.log`、URLは `timings.json` のresourcesに残ります。実在する外部サービス・インターネット接続は使用しません。成功/失敗の固定sleepでUIを待つテストはなく、意図した遅延はmock側だけにあります。
 
@@ -144,7 +144,7 @@ UI/APIの手動workflowの`e2e_ref`はrunnerコードを指定し、共通workfl
 ### 遅延・即時ケースの調査と停止期限
 
 ```bash
-# 全150件が既定。部分実行は受け入れ判定の代わりにしません
+# 全174件が既定。部分実行は受け入れ判定の代わりにしません
 .venv/bin/python scripts/run.py --skip-install --workload instant
 .venv/bin/python scripts/run.py --skip-install --workload slow
 # ケース全体（fixtureを含む）とpytest全体を別々に制限

@@ -66,4 +66,58 @@ P0=誤成功やデータ破壊につながる、P1=不安定な失敗や調査�
 
 ## 6. 検証記録
 
-実装・試験完了後に、ローカル結果、障害注入、GitHub Actionsと成果物SHAの照合を記載する。
+追加E2Eは24件、既存150件と合わせて174件。ローカルの基盤テストは21件成功。Actionsの依存導入前の基盤検査は20件成功・1件skip（pytest-timeout未導入による既定動作）。**全件E2Eのskipは0件**。
+
+初回の受け入れ検証は、ローカル4並列174件・30.098秒、直列174件・101.119秒、[GitHub Actions 47549469565](https://github.com/mergelog/connection-e2e-test/actions/runs/47549469565)で174件・63.675秒。いずれもrunner全体であり、CIジョブ全体や速度改善率ではない。3実行でケースID集合・setup/call/teardown成功・全5テーブル残件0・ソースclean/非変更・cleanup成功を照合した。
+
+初回の検証SHAはUI `f26ee3849453cbd8282dca15d577996c99d9047c`、API `8fb4430c879eb35f35534641168ad818feeecc6b`、E2E `5ccfe1f47f8c1880b783c70d3037cd7446b44a95`。さらに応答配信helperを、ヘッダー受信に加えてbodyの完了を待つよう強化した。配信後はブラウザーの描画frameを経由し、業務内容をassertする。ネットワーク応答の到着だけをAngularの描画完了とは扱わない。最終版の受け入れ結果は下に追記する。
+
+### 観点と実際の検証状態
+
+| 観点 | 状態・主なテスト |
+| --- | --- |
+| F01 | 確認済み。`test_search_old_visible_result_is_not_completion` で応答保留中にも弱い可視性・件数assertionが成立 |
+| F02 | 確認済み。`test_search_reversed_responses` の旧成功/旧503。世代チェックを外すmutationも検出 |
+| F03 | 確認済み。`test_search_debounce_uses_final_input` と `test_autosave_coalesces_input`。実時間sleepなし |
+| F04–F05 | 確認済み。`test_autosave_edits_during_inflight_save`、`test_autosave_previous_success_does_not_prove_current_save`。追加入力消失mutationも検出 |
+| F06 | 確認済み。`test_autosave_conflict_preserves_both_authors` は実APIの409とDB本文を確認 |
+| F07 | 確認済み。`test_autosave_failure_requires_explicit_retry` の503/接続断。検索失敗・初期メモ読込失敗の復旧も確認 |
+| F08 | 確認済み。`test_virtual_list_off_dom_target` は80件中の末尾を編集。初期DOM8件・末尾DOM不在を先に確認 |
+| F09 | 確認済み。`test_duplicate_titles_and_save_buttons_are_scoped`。誤task ID mutationも検出 |
+| F10 | 確認済み。`test_dialog_keyboard_cancel_restores_focus`、`test_dialog_validation_and_server_failure` |
+| F11–F12 | 確認済み。`test_storage_reload_and_same_context_tab_sync`、`test_storage_isolated_by_project_and_context`、`test_storage_unavailable_keeps_view_usable`。同期削除mutationも検出 |
+| F13–F14 | 確認済み。`test_unsaved_navigation_and_timer_cleanup` のstay/discard。確認削除mutationも検出。未送信timerが対象で、送信済みHTTPのrollbackは対象外 |
+| F15 | 下記5mutationで検出力を確認。網羅性の証明ではない |
+| F16 | 全件ローカル直列/4並列・Actions、件数/phase/SHA/回収を照合。基盤の全故障注入を今回再実施した意味ではない |
+
+「確認済み」は表に記載した条件での再現・検証を意味する。自然発生したE2E不具合、弱いassertionが成立する実験、アプリへの人工的な故障注入を混同しない。今回、正常実装の174件に自然発生の失敗はなかった。過去に実際に発生したボタン有効化の待機不備はworkspaceの引き継ぎを参照。
+
+### 故障注入で確認した検出力
+
+`scripts/probe_failure_scenarios.py` は独自の一時UI worktreeに変更し、元のUIを変更しない。5件ともsetup/teardown成功、callで狙ったassertionが失敗した。build/setup/timeout失敗を検出成功に数えていない。
+
+| mutation | 実際に失敗した根拠 | 優先して防ぐ問題 |
+| --- | --- | --- |
+| 世代チェック削除 | 最新Bを期待したのに旧Aの検索完了表示 | 旧応答を返す前にテストを終えない |
+| 保存中の追加入力を旧本文へ戻す | 第二保存の「保存中」を期待したのに「保存済み」 | 最後の入力とDBの照合 |
+| 編集時に先頭task IDを送る | 指定IDのDB本文が「同名タスク」のまま | titleや配列位置をidentityに使わない |
+| storage同期削除 | 別tabのcheckboxがcheckedのまま | 同context tabと別contextの区別 |
+| 遷移確認削除 | native confirmが0件のまま遷移 | 操作前にhandlerを登録し、確認の発生も検査 |
+
+5実行とも全5テーブル残件0・回収成功。正常全件2実行と合わせたローカル7実行では、所有コンテナの消失・UI/API/mockポート閉鎖・サーバーPID消失も確認した。probeは初回E2E SHAに対する実験であり、正常な受け入れ実行の成功件数には含めない。
+
+### 証拠と再現
+
+コミットに含む要約は [evidence/e2e-failure-scenarios.json](evidence/e2e-failure-scenarios.json)。全artifactはworkspaceの `benchmarks/failure-scenarios/` とE2E repoの `artifacts/failure-*` に保存する。Actions ZIPはAPIのsha256 digestと照合済み。Actions artifactは14日保存なので、将来の追跡にはコミットした要約と必要なZIPの別途保存を使う。
+
+```bash
+# E2E repoから。出力先は未使用のものに変える
+.venv/bin/python -m unittest discover -s scripts/tests -v
+.venv/bin/python scripts/run.py --skip-install --mode serial --artifacts-dir artifacts/failure-serial-new
+.venv/bin/python scripts/run.py --skip-install --workers 4 --artifacts-dir artifacts/failure-parallel-new
+.venv/bin/python scripts/probe_failure_scenarios.py --output artifacts/failure-mutations-new
+```
+
+Actionsは `Verify shared E2E` を変更ブランチから実行し、UI/APIのSHAを明示、workloadはall。変更ブランチの共通workflowとE2Eコードが同じSHAであることも確認する。今回はUI/API呼び出し元workflowの再検証・PR・main反映は対象外。機能の反映順は前回と同じAPI→UI→E2Eで、事前に3つの変更refによる統合検証を行う。
+
+初期組立で対象テストファイル未作成の選択実行が0件・exit5になった記録は `artifacts/failure-scenarios-dev/` に保持し、成功に含めない。部分検証・dirty sourceでの開発実行も、上記のcleanな全件受け入れ結果とは分けている。

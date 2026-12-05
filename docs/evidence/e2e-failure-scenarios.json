@@ -1,0 +1,191 @@
+{
+  "initial_acceptance": {
+    "runs": [
+      {
+        "label": "local-parallel",
+        "artifacts": "/home/mtrysd/work-e2e-connect/connection-e2e-test/artifacts/failure-full-parallel-1",
+        "refs": {
+          "ui": "f26ee3849453cbd8282dca15d577996c99d9047c",
+          "api": "8fb4430c879eb35f35534641168ad818feeecc6b",
+          "e2e": "5ccfe1f47f8c1880b783c70d3037cd7446b44a95"
+        },
+        "tests": 174,
+        "new_tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "mode": "parallel",
+        "workers": 4,
+        "total_seconds": 30.098,
+        "tests_seconds": 26.854,
+        "remaining": {
+          "comments": 0,
+          "external_imports": 0,
+          "project_notes": 0,
+          "projects": 0,
+          "tasks": 0
+        },
+        "sources_clean": true,
+        "sources_unchanged": true,
+        "cleanup_success": true,
+        "junit_sha256": "45366f73d76c51fde6f869373a40dc5ef3c094e1d9fb0a3eeed2b772329dbff3"
+      },
+      {
+        "label": "local-serial",
+        "artifacts": "/home/mtrysd/work-e2e-connect/connection-e2e-test/artifacts/failure-full-serial-1",
+        "refs": {
+          "ui": "f26ee3849453cbd8282dca15d577996c99d9047c",
+          "api": "8fb4430c879eb35f35534641168ad818feeecc6b",
+          "e2e": "5ccfe1f47f8c1880b783c70d3037cd7446b44a95"
+        },
+        "tests": 174,
+        "new_tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "mode": "serial",
+        "workers": 1,
+        "total_seconds": 101.119,
+        "tests_seconds": 97.851,
+        "remaining": {
+          "comments": 0,
+          "external_imports": 0,
+          "project_notes": 0,
+          "projects": 0,
+          "tasks": 0
+        },
+        "sources_clean": true,
+        "sources_unchanged": true,
+        "cleanup_success": true,
+        "junit_sha256": "9fe333cfdc44ee9d2ee2d863439717f8296d1ace846b05c246134a0f32da6cb1"
+      },
+      {
+        "label": "github",
+        "artifacts": "/home/mtrysd/work-e2e-connect/benchmarks/failure-scenarios/github-artifacts",
+        "refs": {
+          "ui": "f26ee3849453cbd8282dca15d577996c99d9047c",
+          "api": "8fb4430c879eb35f35534641168ad818feeecc6b",
+          "e2e": "5ccfe1f47f8c1880b783c70d3037cd7446b44a95"
+        },
+        "tests": 174,
+        "new_tests": 24,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "mode": "parallel",
+        "workers": 4,
+        "total_seconds": 63.675,
+        "tests_seconds": 53.626,
+        "remaining": {
+          "comments": 0,
+          "external_imports": 0,
+          "project_notes": 0,
+          "projects": 0,
+          "tasks": 0
+        },
+        "sources_clean": true,
+        "sources_unchanged": true,
+        "cleanup_success": true,
+        "junit_sha256": "4f8a9d582b7c02b89a4a8f68f01e54ace82fcf3ba5c1d45f03ca748032dde7fd"
+      }
+    ],
+    "same_case_ids": true
+  },
+  "mutations": {
+    "ui_sha": "f26ee3849453cbd8282dca15d577996c99d9047c",
+    "probes": [
+      {
+        "name": "stale-search",
+        "test": "test_search_reversed_responses[chromium-old-success]",
+        "file": "src/app/workbench.ts",
+        "before": "if (generation !== this.searchGeneration) return;",
+        "after": "// MUTATION: accept stale responses",
+        "mutated_sha256": "f8c495a78a3d0b96edac529c8ffd5486adc20751004749132f23bc37778ed3cd",
+        "detected": true,
+        "exit_code": 1,
+        "expected_failure_marker": "検索完了：「B API」 1件",
+        "artifacts": "/home/mtrysd/work-e2e-connect/connection-e2e-test/artifacts/failure-mutations-1/stale-search"
+      },
+      {
+        "name": "lost-trailing-edit",
+        "test": "test_autosave_edits_during_inflight_save[chromium]",
+        "file": "src/app/workbench.ts",
+        "before": "if (this.note() !== body) this.saveNote();",
+        "after": "if (this.note() !== body) { clearTimeout(this.noteTimer); this.note.set(body); this.saveState.set('保存済み'); }",
+        "mutated_sha256": "d225b4e8904e06d81811a085c3b1a395a211084c2c6054c98779ebebf8f9f504",
+        "detected": true,
+        "exit_code": 1,
+        "expected_failure_marker": "保存中",
+        "artifacts": "/home/mtrysd/work-e2e-connect/connection-e2e-test/artifacts/failure-mutations-1/lost-trailing-edit"
+      },
+      {
+        "name": "wrong-task-id",
+        "test": "test_duplicate_titles_and_save_buttons_are_scoped[chromium]",
+        "file": "src/app/workbench.ts",
+        "before": ".saveTask(this.id, { ...task, title: this.draftTitle.trim() }, task.id)",
+        "after": ".saveTask(this.id, { ...task, title: this.draftTitle.trim() }, this.tasks()[0].id)",
+        "mutated_sha256": "f43bbe0b2eb7867269074faf04f53997d8eae415cdb935a8dae4a90d1ab5dfa4",
+        "detected": true,
+        "exit_code": 1,
+        "expected_failure_marker": "このIDだけ変更",
+        "artifacts": "/home/mtrysd/work-e2e-connect/connection-e2e-test/artifacts/failure-mutations-1/wrong-task-id"
+      },
+      {
+        "name": "missing-storage-sync",
+        "test": "test_storage_reload_and_same_context_tab_sync[chromium]",
+        "file": "src/app/workbench.ts",
+        "before": "this.showDescription.set(event.newValue !== 'false');",
+        "after": "return;",
+        "mutated_sha256": "6b26b806cfccdda291002cb5283f37e00dd0bd6763a1db0e0c2b1a367bfb8746",
+        "detected": true,
+        "exit_code": 1,
+        "expected_failure_marker": "not to be checked",
+        "artifacts": "/home/mtrysd/work-e2e-connect/connection-e2e-test/artifacts/failure-mutations-1/missing-storage-sync"
+      },
+      {
+        "name": "missing-navigation-guard",
+        "test": "test_unsaved_navigation_and_timer_cleanup[chromium-stay]",
+        "file": "src/app/app.routes.ts",
+        "before": "!view.hasUnsavedNote() || window.confirm('未保存のメモがあります。移動しますか？')",
+        "after": "true",
+        "mutated_sha256": "a895099d50605ac85902a4844a7dc3ac4c70e2b925be7a72fabcff416bbd8c88",
+        "detected": true,
+        "exit_code": 1,
+        "expected_failure_marker": "未保存のメモがあります。移動しますか？",
+        "artifacts": "/home/mtrysd/work-e2e-connect/connection-e2e-test/artifacts/failure-mutations-1/missing-navigation-guard"
+      }
+    ]
+  },
+  "github_initial": {
+    "run_id": 47549469565,
+    "url": "https://github.com/mergelog/connection-e2e-test/actions/runs/47549469565",
+    "artifact": {
+      "id": 15945315677,
+      "name": "e2e-47549469565-1",
+      "size_in_bytes": 47039,
+      "url": "https://api.github.com/repos/mergelog/connection-e2e-test/actions/artifacts/15945315677",
+      "archive_download_url": "https://api.github.com/repos/mergelog/connection-e2e-test/actions/artifacts/15945315677/zip",
+      "expired": false,
+      "created_at": "2026-12-05T17:45:05Z",
+      "expires_at": "2026-12-19T17:45:04Z",
+      "updated_at": "2026-12-05T17:45:05Z",
+      "digest": "sha256:e5e2797d2d8035554d1f20edff2387b487af12bb12bc1f5d28e47d7e14955df8",
+      "workflow_run": {
+        "id": 47549469565,
+        "repository_id": 1484256710,
+        "head_repository_id": 1484256710,
+        "head_branch": "feature/e2e-failure-scenarios",
+        "head_sha": "5ccfe1f47f8c1880b783c70d3037cd7446b44a95"
+      }
+    }
+  },
+  "local_infrastructure": {
+    "passed": 21,
+    "skipped": 0
+  },
+  "github_preinstall_infrastructure": {
+    "passed": 20,
+    "skipped": 1,
+    "reason": "pytest-timeout not installed before dependency installation"
+  }
+}
