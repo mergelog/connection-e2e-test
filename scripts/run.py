@@ -62,7 +62,7 @@ def preflight(ui, api, skip_install):
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
         raise RuntimeError('Docker is unavailable; start Docker before running E2E') from error
     if skip_install:
-        missing = [name for name in ['pytest', 'playwright', 'xdist', 'httpx', 'psycopg', 'uvicorn']
+        missing = [name for name in ['pytest', 'playwright', 'xdist', 'pytest_timeout', 'httpx', 'psycopg', 'uvicorn']
                    if importlib.util.find_spec(name) is None]
         if missing:
             raise RuntimeError(f'Missing Python packages: {missing}; run without --skip-install')
@@ -98,13 +98,18 @@ def stop_process(process, timeout=5):
         process.wait(timeout=timeout)
 
 
-def cleanup_resources(processes, logs, container, artifacts, database_started, remove_database=True):
+def cleanup_resources(processes, logs, container, artifacts, database_started, remove_database=True,
+                      output_threads=()):
     errors = []
     for process in reversed(processes):
         try:
             stop_process(process)
         except Exception as error:
             errors.append(f'Process {process.pid}: {error}')
+    for thread in output_threads:
+        thread.join(timeout=5)
+        if thread.is_alive():
+            errors.append('Test output reader did not stop')
     for log in logs:
         try:
             log.close()
@@ -165,11 +170,25 @@ def wait_http(url, process, timeout=60, stop=None):
 
 
 def selection_args(args):
+    result = []
     if args.test:
-        return [args.test]
-    if args.last_failed:
-        return ['--last-failed', '--last-failed-no-failures', 'none']
-    return []
+        result += [args.test]
+    elif args.last_failed:
+        result += ['--last-failed', '--last-failed-no-failures', 'none']
+    if args.workload != 'all':
+        result += ['-m', args.workload]
+    return result
+
+
+def relay_output(process, log):
+    """Persist pytest output while keeping normal terminal/CI progress."""
+    try:
+        for line in process.stdout:
+            log.write(line)
+            log.flush()
+            print(line, end='', flush=True)
+    finally:
+        process.stdout.close()
 
 
 def main():
@@ -180,6 +199,10 @@ def main():
                         help='Rerun cached failures; fail before starting the stack if none exist')
     parser.add_argument('--fail-fast', action='store_true', help='Stop scheduling after the first failure')
     parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--workload', choices=['all', 'slow', 'instant'], default='all',
+                        help='Select a workload; all remains the full acceptance suite')
+    parser.add_argument('--case-timeout', type=float, default=30,
+                        help='Hard deadline per case including fixtures; runner reclaims resources')
     parser.add_argument('--skip-install', action='store_true')
     parser.add_argument('--artifacts-dir', type=Path, default=ROOT / 'artifacts')
     parser.add_argument('--command-timeout', type=float, default=600,
@@ -198,7 +221,7 @@ def main():
     if args.workers < 1:
         parser.error('--workers must be positive')
     if any(not math.isfinite(value) or value <= 0 for value in
-           [args.command_timeout, args.test_timeout, args.startup_timeout]):
+           [args.command_timeout, args.test_timeout, args.startup_timeout, args.case_timeout]):
         parser.error('timeouts must be finite and positive')
     ui, api = args.ui_dir.resolve(), args.api_dir.resolve()
     start = time.perf_counter()
@@ -217,12 +240,14 @@ def execute(args, ui, api, start, preflight_seconds):
     artifacts = args.artifacts_dir.resolve()
     artifacts.mkdir(parents=True, exist_ok=True)
     for name in ['junit.xml', 'isolation.json', 'timings.json', 'versions.json',
-                 'ui.log', 'api.log', 'postgres.log', 'install.log', 'ui_build.log', 'collection.log']:
+                 'ui.log', 'api.log', 'external.log', 'postgres.log', 'install.log', 'ui_build.log',
+                 'collection.log', 'pytest.log', 'case-results.json', 'case-events.jsonl']:
         (artifacts / name).unlink(missing_ok=True)
     shutil.rmtree(artifacts / 'playwright', ignore_errors=True)
-    timing = {'started_at': datetime.now(timezone.utc).isoformat(), 'mode': args.mode,
+    timing = {'schema_version': 2, 'started_at': datetime.now(timezone.utc).isoformat(), 'mode': args.mode,
               'workers': args.workers if args.mode == 'parallel' else 1,
               'selection': selection_args(args), 'fail_fast': args.fail_fast,
+              'workload': args.workload, 'case_timeout': args.case_timeout,
               'stages': {'preflight': preflight_seconds}}
 
     @contextmanager
@@ -236,7 +261,7 @@ def execute(args, ui, api, start, preflight_seconds):
             timing['stages'][name] = elapsed
             print(f'[e2e] {name}: {elapsed:.3f}s', flush=True)
 
-    processes, logs = [], []
+    processes, logs, output_threads = [], [], []
     stop = threading.Event()
     database_started = False
     database_attempted = False
@@ -251,6 +276,7 @@ def execute(args, ui, api, start, preflight_seconds):
     env = os.environ.copy()
     env.update(API_URL=f'http://127.0.0.1:{api_port}', BASE_URL=f'http://127.0.0.1:{ui_port}')
     env['EXTERNAL_API_URL'] = f'http://127.0.0.1:{external_port}'
+    env['E2E_CASE_REPORT'] = str(artifacts / 'case-results.json')
     timing['resources'] = {'postgres_container': container, 'api_url': env['API_URL'],
                            'ui_url': env['BASE_URL'], 'external_url': env['EXTERNAL_API_URL']}
     code = 1
@@ -289,6 +315,7 @@ def execute(args, ui, api, start, preflight_seconds):
         process = subprocess.Popen(command, cwd=directory, env=env, stdout=log,
                                    stderr=subprocess.STDOUT, start_new_session=True)
         processes.append(process)
+        timing['resources'].setdefault('processes', {})[name] = process.pid
         return process
 
     def run_command(command, directory, name):
@@ -317,7 +344,7 @@ def execute(args, ui, api, start, preflight_seconds):
             with stage('install'):
                 run_command([sys.executable, str(ROOT / 'scripts/install.py'),
                              '--ui-dir', str(ui), '--api-dir', str(api)], ROOT, 'install')
-        if args.test or args.last_failed:
+        if args.test or args.last_failed or args.workload != 'all':
             with stage('collection'):
                 run_command([sys.executable, '-m', 'pytest', '--collect-only', '-q',
                              *selection_args(args)], ROOT, 'collection')
@@ -354,7 +381,8 @@ def execute(args, ui, api, start, preflight_seconds):
         (artifacts / 'versions.json').write_text(json.dumps(versions, indent=2) + '\n')
         command = [sys.executable, '-m', 'pytest', '--base-url', env['BASE_URL'],
                    '--junitxml', str(artifacts / 'junit.xml'),
-                   '--output', str(artifacts / 'playwright'), '--durations=10']
+                   '--output', str(artifacts / 'playwright'), '--durations=10',
+                   '--timeout', str(args.case_timeout), '--timeout-method=thread']
         if args.mode == 'parallel':
             command += ['-n', str(args.workers), '--dist', 'worksteal']
         else:
@@ -363,21 +391,32 @@ def execute(args, ui, api, start, preflight_seconds):
         if args.fail_fast:
             command.append('--maxfail=1')
         with stage('tests'):
-            test_process = subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True)
+            log = (artifacts / 'pytest.log').open('w')
+            logs.append(log)
+            test_process = subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True,
+                                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                            text=True, errors='replace', bufsize=1)
             processes.append(test_process)
+            reader = threading.Thread(target=relay_output, args=(test_process, log), daemon=True)
+            output_threads.append(reader)
+            reader.start()
             code = wait_process(test_process, args.test_timeout)
         with stage('isolation'):
             import psycopg
+            from psycopg import sql
             with psycopg.connect(env['DATABASE_URL'], connect_timeout=5,
                                  options='-c statement_timeout=5000') as db:
-                counts = {name: db.execute(f'SELECT count(*) FROM {name}').fetchone()[0]
-                          for name in ['projects', 'tasks', 'comments']}
+                tables = [row[0] for row in db.execute(
+                    "SELECT tablename FROM pg_tables WHERE schemaname='public' ORDER BY tablename")]
+                counts = {name: db.execute(sql.SQL('SELECT count(*) FROM {}').format(
+                    sql.Identifier('public', name))).fetchone()[0] for name in tables}
                 version = db.execute('SHOW server_version').fetchone()[0]
             result = {f'remaining_{name}': count for name, count in counts.items()}
+            result['checked_tables'] = tables
             result['postgres_version'] = version
             (artifacts / 'isolation.json').write_text(json.dumps(result, indent=2) + '\n')
             if any(counts.values()):
-                raise RuntimeError('Test fixtures left data behind; see artifacts/isolation.json')
+                raise RuntimeError(f'Test fixtures left data behind; see {artifacts / "isolation.json"}')
     except Exception as exc:
         traceback.print_exc()
         timing['error'] = f'{type(exc).__name__}: {exc}'
@@ -390,7 +429,7 @@ def execute(args, ui, api, start, preflight_seconds):
         signal.signal(signal.SIGINT, signal.SIG_IGN)
         with stage('cleanup'):
             errors = cleanup_resources(processes, logs, container, artifacts, database_started,
-                                       remove_database=database_attempted)
+                                       remove_database=database_attempted, output_threads=output_threads)
             if errors:
                 timing['cleanup_errors'] = errors
                 print('\n'.join(errors), file=sys.stderr)

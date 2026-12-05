@@ -15,6 +15,11 @@ on:
         description: API branch, tag or SHA
         type: string
         default: main
+      workload:
+        description: Workload to investigate (all is the acceptance suite)
+        type: choice
+        options: [all, slow, instant]
+        default: all
 permissions:
   contents: read
 concurrency:
@@ -29,5 +34,6 @@ jobs:
       e2e_ref: ${{ github.sha }}
       mode: parallel
       workers: 4
+      workload: ${{ inputs.workload || 'all' }}
     secrets:
       REPOS_READ_TOKEN: ${{ secrets.REPOS_READ_TOKEN }}

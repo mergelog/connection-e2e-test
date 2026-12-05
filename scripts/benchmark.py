@@ -30,6 +30,28 @@ def read_json(path):
     return json.loads(path.read_text()) if path.exists() else {}
 
 
+def complete_case_report(report, expected):
+    cases = report.get('cases')
+    if (report.get('exit_code') != 0 or report.get('case_count') != expected
+            or not isinstance(cases, list) or len(cases) != expected):
+        return False
+    ids = []
+    for case in cases:
+        if not isinstance(case, dict) or not isinstance(case.get('nodeid'), str):
+            return False
+        ids.append(case['nodeid'])
+        phases = case.get('phases')
+        if not isinstance(phases, dict) or set(phases) != {'setup', 'call', 'teardown'}:
+            return False
+        for phase in phases.values():
+            if not isinstance(phase, dict) or phase.get('outcome') != 'passed':
+                return False
+            seconds = phase.get('seconds')
+            if type(seconds) not in [int, float] or not math.isfinite(seconds) or seconds < 0:
+                return False
+    return len(set(ids)) == expected
+
+
 def summarize(output, rows, workers, planned, state):
     measured = [row for row in rows if row['valid'] and not row['warmup']]
     summary = {'state': state, 'completed_measurements': len(measured),
@@ -104,9 +126,24 @@ def evidence(artifacts, count, commits, expected_tests, code):
         errors.append('execution settings differ')
     if counts != {'tests': expected_tests, 'failures': 0, 'errors': 0, 'skipped': 0}:
         errors.append(f'test counts differ from expected {expected_tests}: {counts}')
-    if any(type(isolation.get(f'remaining_{table}')) is not int or
-           isolation.get(f'remaining_{table}') != 0 for table in ['projects', 'tasks', 'comments']):
+    tables = isolation.get('checked_tables', ['projects', 'tasks', 'comments'])
+    if (not isinstance(tables, list) or not all(isinstance(table, str) for table in tables)
+            or not {'projects', 'tasks', 'comments'}.issubset(tables)):
+        tables = ['projects', 'tasks', 'comments']
+        errors.append('invalid checked table inventory')
+    remaining = {key: value for key, value in isolation.items() if key.startswith('remaining_')}
+    if (any(type(isolation.get(f'remaining_{table}')) is not int or
+            isolation.get(f'remaining_{table}') != 0 for table in tables)
+            or any(type(value) is not int or value != 0 for value in remaining.values())):
         errors.append('isolation not proven')
+    if timing.get('schema_version') == 2:
+        if 'checked_tables' not in isolation:
+            errors.append('checked table inventory missing')
+        report = document('case-results.json')
+        if not complete_case_report(report, expected_tests):
+            errors.append('case phase evidence incomplete')
+        if not (artifacts / 'pytest.log').is_file() or not (artifacts / 'case-events.jsonl').is_file():
+            errors.append('test diagnostics missing')
     if any(versions.get(key) != value for key, value in commits.items()):
         errors.append('commit mismatch')
     if versions.get('worktrees_unchanged') is False:

@@ -32,7 +32,7 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 - teardownは専用DBへ直接接続して行い、API障害時にも後片付けできます。UI/API操作そのものの検証内容は維持しています。
 - ブラウザー/Playwright本体はpytestプラグインで共有しますが、コンテキストとページはケースごとに新しくなります。
 
-## 50ケース
+## 既存50ケース
 
 | ケース | 検証 |
 | --- | --- |
@@ -139,3 +139,24 @@ UI/APIの手動workflowの`e2e_ref`はrunnerコードを指定し、共通workfl
 既存50ケースに `tests/test_operations.py` の100ケースを加え、合計150ケースです。外部HTTP成功/エラー/不正データ/再試行、3秒の処理、5秒の応答期限、画面離脱中の処理と再送、二画面からの同時取込、CSVファイル入出力と原子性、一括変更、共有メモの更新競合、HTTP送信なしの即時入力検査を含みます。
 
 `scripts/mock_external.py` をrunnerの所有プロセスとして起動し、Angular→API→実際のHTTP→mock→DBを検証します。sourceはケースごとのUUID付きで、再試行回数はproject/sourceごとに分離します。mockログは `external.log`、URLは `timings.json` のresourcesに残ります。実在する外部サービス・インターネット接続は使用しません。成功/失敗の固定sleepでUIを待つテストはなく、意図した遅延はmock側だけにあります。
+
+
+### 遅延・即時ケースの調査と停止期限
+
+```bash
+# 全150件が既定。部分実行は受け入れ判定の代わりにしません
+.venv/bin/python scripts/run.py --skip-install --workload instant
+.venv/bin/python scripts/run.py --skip-install --workload slow
+# ケース全体（fixtureを含む）とpytest全体を別々に制限
+.venv/bin/python scripts/run.py --skip-install --case-timeout 30 --test-timeout 300
+```
+
+既定のケース期限は30秒です。pytest-timeoutのthread方式で停止するため、期限超過時はそのpytestプロセス/workerを終了します。SIGALRM方式はPlaywrightの同期処理で復帰不能になる実例があったため使用しません。並列時はxdistが未実行ケースを別workerで続行する場合があります。停止したケースのfixture teardown・JUnit・trace完了は保証せず、runnerが所有DBとプロセス群を最終回収します。回収前の残件を検査できた場合はその実数を記録し、残件を0へ偽装しません。
+
+`pytest.log` は通常の端末出力と同じ内容を保存します。`case-events.jsonl` は開始/phase完了を逐次保存し、中断時も実行中ケースが分かります。正常終了時の `case-results.json` には各ケースのworker、setup/call/teardown、slow/instant/standard別の集計を出力します。並列のphase合計は経過時間とは異なります。スイートが強制終了して最終JSON/JUnitがない場合は、逐次ログと `timings.json` を確認してください。
+
+終了時の残件検査は専用DBのpublicスキーマにある全テーブルを対象とし、`checked_tables` と各残件数を保存します。ベンチマークではこれらに加え、全ケースの3 phase完了、重複IDなし、診断ログの存在も検査します。
+
+共通workflowの任意入力 `workload=all/slow/instant` と `case_timeout` にも対応します。**Verify shared E2E** の手動実行ではworkloadを選択できます。UI/APIからの通常実行とPR/mainの検証は引き続きallです。
+
+[追加100件の内訳・敵対レビュー・修正前後のベンチマーク](docs/e2e-mixed-workloads-review.md)を参照してください。

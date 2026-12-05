@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
-from benchmark import evidence, summarize
+from benchmark import complete_case_report, evidence, summarize
 
 
 class EvidenceTests(unittest.TestCase):
@@ -47,6 +47,32 @@ class EvidenceTests(unittest.TestCase):
             (path / 'timings.json').write_text(json.dumps(
                 {'exit_code': 0, 'workers': 4, 'mode': 'parallel', 'total_seconds': None}))
             self.assertIn('missing or invalid elapsed time', self.read(path)[-1])
+
+    def test_new_table_residue_and_missing_declared_count_are_invalid(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            self.make_evidence(path)
+            isolation = {f'remaining_{table}': 0 for table in ['projects', 'tasks', 'comments']}
+            isolation['remaining_external_imports'] = 1
+            (path / 'isolation.json').write_text(json.dumps(isolation))
+            self.assertIn('isolation not proven', self.read(path)[-1])
+            isolation.pop('remaining_external_imports')
+            isolation['checked_tables'] = ['projects', 'tasks', 'comments', 'future_table']
+            (path / 'isolation.json').write_text(json.dumps(isolation))
+            self.assertIn('isolation not proven', self.read(path)[-1])
+
+    def test_duplicate_partial_and_corrupt_case_reports_are_invalid(self):
+        phases = {name: {'outcome': 'passed', 'seconds': .1} for name in ['setup', 'call', 'teardown']}
+        report = {'exit_code': 0, 'case_count': 2,
+                  'cases': [{'nodeid': name, 'phases': dict(phases)} for name in ['a', 'b']]}
+        self.assertTrue(complete_case_report(report, 2))
+        report['cases'][1]['nodeid'] = 'a'
+        self.assertFalse(complete_case_report(report, 2))
+        report['cases'][1]['nodeid'] = 'b'
+        report['cases'][1]['phases'].pop('teardown')
+        self.assertFalse(complete_case_report(report, 2))
+        report['cases'][1]['phases']['teardown'] = 'corrupt'
+        self.assertFalse(complete_case_report(report, 2))
 
     def test_invalid_fastest_sample_is_excluded_and_reported(self):
         with tempfile.TemporaryDirectory() as temp:
