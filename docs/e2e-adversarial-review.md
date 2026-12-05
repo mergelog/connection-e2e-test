@@ -78,6 +78,7 @@ AngularのPoC機能の再設計・機能テスト追加は対象外。開発時�
 - 修正: ケース専用prefixのDB削除に統一し、全一覧取得・個別削除のHTTP往復を除去。直列/個別は-n 0を明示。リソース回収を終了時のソース確認より先に実行。運用手順・制約・構成を増やさない判断をREADMEへ集約する。
 - 検証: 基盤回帰テスト、全50ケース、環境並列指定下の個別実行、実ビルド失敗・SIGTERM・実行中ソース変更を注入して確認。最終commitを3リポジトリへpushし、GitHub Actionsの実行SHA・全件成功・DB残件数・成果物を照合する。
 - ローカル結果: 基盤17件成功、E2E 50/50成功・DB残件数0、全体9.847秒。ビルド失敗0.860秒（exit 1）、SIGTERM 3.756秒（exit 130）、ソース変更4.494秒（exit 1）、環境-n 8下の個別直列4.476秒（exit 0）。各障害注入で専用コンテナ削除とAPI/UIポート閉鎖を確認。
+- GitHub検証時の補正: 初回の共通E2Eは成功したが、UI/APIのAPI起動ではworkersが文字列`"4"`となり、再利用workflowのnumber型契約でジョブ開始前に拒否された。YAMLの構文確認だけではこの実行時契約を検証できていなかった。両呼び出し元を`fromJSON(format(...))`で数値化し、0を保持したまま型を揃えるよう修正して再push・再実行する。[GitHubの型契約](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows)と[式の型変換](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions)を確認した。
 
 ## 上流の構成判断と残る制約
 
