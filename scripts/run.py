@@ -22,6 +22,8 @@ import traceback
 from urllib.request import urlopen
 from uuid import uuid4
 
+from provenance import snapshot
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -246,6 +248,8 @@ def execute(args, ui, api, start, preflight_seconds):
     env = os.environ.copy()
     env.update(API_URL=f'http://127.0.0.1:{api_port}', BASE_URL=f'http://127.0.0.1:{ui_port}')
     code = 1
+    directories = {'ui': ui, 'api': api, 'e2e': ROOT}
+    versions = {}
 
     def interrupt(signum, frame):
         raise KeyboardInterrupt
@@ -298,6 +302,11 @@ def execute(args, ui, api, start, preflight_seconds):
 
     signal.signal(signal.SIGTERM, interrupt)
     try:
+        with stage('provenance'):
+            worktrees = {name: snapshot(directory) for name, directory in directories.items()}
+            versions = {name: tree['sha'] for name, tree in worktrees.items()}
+            versions.update(postgres_image=image, worktrees=worktrees, command=sys.argv)
+            (artifacts / 'versions.json').write_text(json.dumps(versions, indent=2) + '\n')
         if not args.skip_install:
             with stage('install'):
                 run_command([sys.executable, str(ROOT / 'scripts/install.py'),
@@ -328,10 +337,11 @@ def execute(args, ui, api, start, preflight_seconds):
             except BaseException:
                 stop.set()
                 raise
-        versions = {}
-        for name, directory in [('ui', ui), ('api', api), ('e2e', ROOT)]:
-            versions[name] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=directory, text=True).strip()
-        versions['postgres_image'] = image
+        versions['postgres_image_id'] = subprocess.check_output(
+            ['docker', 'inspect', container, '--format', '{{.Image}}'], text=True, timeout=5).strip()
+        versions['postgres_digests'] = json.loads(subprocess.check_output(
+            ['docker', 'image', 'inspect', versions['postgres_image_id'],
+             '--format', '{{json .RepoDigests}}'], text=True, timeout=5))
         (artifacts / 'versions.json').write_text(json.dumps(versions, indent=2) + '\n')
         command = [sys.executable, '-m', 'pytest', '--base-url', env['BASE_URL'],
                    '--junitxml', str(artifacts / 'junit.xml'),
@@ -367,6 +377,18 @@ def execute(args, ui, api, start, preflight_seconds):
         stop.set()
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         signal.signal(signal.SIGINT, signal.SIG_IGN)
+        if versions:
+            try:
+                versions['worktrees_end'] = {name: snapshot(directory)
+                                            for name, directory in directories.items()}
+                versions['worktrees_unchanged'] = versions['worktrees'] == versions['worktrees_end']
+                if not versions['worktrees_unchanged']:
+                    timing['error'] = 'Worktree changed during execution; rerun against stable sources'
+                    code = code or 1
+                (artifacts / 'versions.json').write_text(json.dumps(versions, indent=2) + '\n')
+            except Exception as error:
+                timing['provenance_error'] = str(error)
+                code = code or 1
         with stage('cleanup'):
             errors = cleanup_resources(processes, logs, container, artifacts, database_started,
                                        remove_database=database_attempted)
