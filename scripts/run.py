@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Start an isolated full stack, run pytest, and always remove owned resources."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager, ExitStack
 from datetime import datetime, timezone
 import json
 import importlib.util
 import fcntl
+import math
 import os
 from pathlib import Path
 import re
@@ -95,7 +96,7 @@ def stop_process(process, timeout=5):
         process.wait(timeout=timeout)
 
 
-def cleanup_resources(processes, logs, container, artifacts, database_started):
+def cleanup_resources(processes, logs, container, artifacts, database_started, remove_database=True):
     errors = []
     for process in reversed(processes):
         try:
@@ -107,6 +108,8 @@ def cleanup_resources(processes, logs, container, artifacts, database_started):
             log.close()
         except OSError as error:
             errors.append(f'Log: {error}')
+    if not remove_database:
+        return errors
     # Try removal even if docker run was interrupted before returning its ID.
     try:
         with (artifacts / 'postgres.log').open('w') as log:
@@ -125,9 +128,25 @@ def cleanup_resources(processes, logs, container, artifacts, database_started):
     return errors
 
 
-def wait_http(url, process, timeout=180):
+def wait_process(process, timeout, stop=None):
+    end = time.monotonic() + timeout
+    while True:
+        if stop is not None and stop.is_set():
+            raise RuntimeError('Command cancelled after another startup task failed')
+        remaining = end - time.monotonic()
+        if remaining <= 0:
+            raise subprocess.TimeoutExpired(process.args, timeout)
+        try:
+            return process.wait(timeout=min(0.2, remaining))
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def wait_http(url, process, timeout=60, stop=None):
     end = time.monotonic() + timeout
     while time.monotonic() < end:
+        if stop is not None and stop.is_set():
+            raise RuntimeError(f'Server startup cancelled: {url}')
         if process.poll() is not None:
             raise RuntimeError(f'Server exited before becoming ready: {url}')
         try:
@@ -136,7 +155,10 @@ def wait_http(url, process, timeout=180):
                     return
         except (OSError, TimeoutError):
             pass
-        time.sleep(0.2)
+        if stop is not None:
+            stop.wait(0.2)
+        else:
+            time.sleep(0.2)
     raise RuntimeError(f'Timed out waiting for {url}')
 
 
@@ -147,6 +169,10 @@ def main():
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--skip-install', action='store_true')
     parser.add_argument('--artifacts-dir', type=Path, default=ROOT / 'artifacts')
+    parser.add_argument('--command-timeout', type=float, default=600,
+                        help='Maximum seconds for installation or UI build')
+    parser.add_argument('--test-timeout', type=float, default=300)
+    parser.add_argument('--startup-timeout', type=float, default=60)
     parser.add_argument('--ui-dir', type=Path, default=ROOT.parent / 'connection-e2e-angular')
     parser.add_argument('--api-dir', type=Path, default=ROOT.parent / 'connection-e2e-python')
     args = parser.parse_args()
@@ -156,27 +182,32 @@ def main():
         parser.error('--test must be a node ID under tests/')
     if args.workers < 1:
         parser.error('--workers must be positive')
+    if any(not math.isfinite(value) or value <= 0 for value in
+           [args.command_timeout, args.test_timeout, args.startup_timeout]):
+        parser.error('timeouts must be finite and positive')
     ui, api = args.ui_dir.resolve(), args.api_dir.resolve()
+    start = time.perf_counter()
     try:
+        preflight(ui, api, args.skip_install)
+        preflight_seconds = round(time.perf_counter() - start, 3)
         with ExitStack() as locks:
             for directory in sorted({ROOT, ui}, key=str):
                 locks.enter_context(workspace_lock(lock_path(directory)))
-            preflight(ui, api, args.skip_install)
-            return execute(args, ui, api)
+            return execute(args, ui, api, start, preflight_seconds)
     except (RuntimeError, OSError) as error:
         parser.error(str(error))
 
 
-def execute(args, ui, api):
+def execute(args, ui, api, start, preflight_seconds):
     artifacts = args.artifacts_dir.resolve()
     artifacts.mkdir(parents=True, exist_ok=True)
     for name in ['junit.xml', 'isolation.json', 'timings.json', 'versions.json',
-                 'ui.log', 'api.log', 'postgres.log']:
+                 'ui.log', 'api.log', 'postgres.log', 'install.log', 'ui_build.log']:
         (artifacts / name).unlink(missing_ok=True)
     shutil.rmtree(artifacts / 'playwright', ignore_errors=True)
-    start = time.perf_counter()
     timing = {'started_at': datetime.now(timezone.utc).isoformat(), 'mode': args.mode,
-              'workers': args.workers if args.mode == 'parallel' else 1, 'stages': {}}
+              'workers': args.workers if args.mode == 'parallel' else 1,
+              'stages': {'preflight': preflight_seconds}}
 
     @contextmanager
     def stage(name):
@@ -192,6 +223,7 @@ def execute(args, ui, api):
     processes, logs = [], []
     stop = threading.Event()
     database_started = False
+    database_attempted = False
     container = f'connection-e2e-{uuid4().hex[:12]}'
     image = json.loads((ROOT / 'runtime.json').read_text())['postgres_image']
     api_port, ui_port = free_port(), free_port()
@@ -205,19 +237,23 @@ def execute(args, ui, api):
         raise KeyboardInterrupt
 
     def start_db():
-        nonlocal database_started
+        nonlocal database_started, database_attempted
         with stage('database_start'):
+            database_attempted = True
             subprocess.run(['docker', 'run', '--rm', '-d', '--name', container,
                             '-e', 'POSTGRES_USER=e2e', '-e', 'POSTGRES_PASSWORD=e2e',
-                            '-e', 'POSTGRES_DB=connection_e2e', '-p', '127.0.0.1::5432', image], check=True)
+                            '-e', 'POSTGRES_DB=connection_e2e', '-p', '127.0.0.1::5432', image],
+                           check=True, timeout=args.command_timeout)
             database_started = True
-            mapping = subprocess.check_output(['docker', 'port', container, '5432/tcp'], text=True).strip()
-            for _ in range(90):
+            mapping = subprocess.check_output(['docker', 'port', container, '5432/tcp'],
+                                              text=True, timeout=5).strip()
+            deadline = time.monotonic() + args.startup_timeout
+            while time.monotonic() < deadline:
                 if stop.is_set():
                     raise RuntimeError('Database startup cancelled')
                 ready = subprocess.run(['docker', 'exec', container, 'pg_isready', '-h', '127.0.0.1',
                                         '-U', 'e2e', '-d', 'connection_e2e'],
-                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
                 if ready.returncode == 0:
                     return f"postgresql://e2e:e2e@127.0.0.1:{mapping.rsplit(':', 1)[1]}/connection_e2e"
                 stop.wait(0.2)
@@ -231,24 +267,33 @@ def execute(args, ui, api):
         processes.append(process)
         return process
 
-    def run_command(command, directory):
-        process = subprocess.Popen(command, cwd=directory, env=env, start_new_session=True)
-        processes.append(process)
-        result = process.wait()
+    def run_command(command, directory, name):
+        log_path = artifacts / f'{name}.log'
+        with log_path.open('w') as log:
+            process = subprocess.Popen(command, cwd=directory, env=env, start_new_session=True,
+                                       stdout=log, stderr=subprocess.STDOUT)
+            processes.append(process)
+            result = wait_process(process, args.command_timeout, stop)
         if result:
+            print(log_path.read_text(errors='replace')[-8000:], file=sys.stderr)
             raise subprocess.CalledProcessError(result, command)
+
+    def build_ui():
+        with stage('ui_build'):
+            run_command(['npm', 'run', 'build'], ui, 'ui_build')
 
     signal.signal(signal.SIGTERM, interrupt)
     try:
         if not args.skip_install:
             with stage('install'):
                 run_command([sys.executable, str(ROOT / 'scripts/install.py'),
-                             '--ui-dir', str(ui), '--api-dir', str(api)], ROOT)
+                             '--ui-dir', str(ui), '--api-dir', str(api)], ROOT, 'install')
         with ThreadPoolExecutor(max_workers=2) as executor:
             database = executor.submit(start_db)
             try:
-                with stage('ui_build'):
-                    run_command(['npm', 'run', 'build'], ui)
+                building = executor.submit(build_ui)
+                for prepared in as_completed([database, building]):
+                    prepared.result()
                 # No development server/rebuild: use the production files built above.
                 ui_process = spawn('ui', [sys.executable, str(ROOT / 'scripts/serve_ui.py'),
                                          '--directory', str(ui / 'dist/connection-e2e-angular/browser'),
@@ -257,9 +302,10 @@ def execute(args, ui, api):
                 api_process = spawn('api', [sys.executable, '-m', 'uvicorn', 'app.main:app',
                                            '--host', '127.0.0.1', '--port', str(api_port)], api)
                 with stage('server_ready'):
-                    waiting = [executor.submit(wait_http, env['BASE_URL'], ui_process),
-                               executor.submit(wait_http, env['API_URL'] + '/api/health', api_process)]
-                    for ready in waiting:
+                    waiting = [executor.submit(wait_http, url, process, args.startup_timeout, stop)
+                               for url, process in [(env['BASE_URL'], ui_process),
+                                                    (env['API_URL'] + '/api/health', api_process)]]
+                    for ready in as_completed(waiting):
                         ready.result()
             except BaseException:
                 stop.set()
@@ -279,10 +325,11 @@ def execute(args, ui, api):
         with stage('tests'):
             test_process = subprocess.Popen(command, cwd=ROOT, env=env, start_new_session=True)
             processes.append(test_process)
-            code = test_process.wait()
+            code = wait_process(test_process, args.test_timeout)
         with stage('isolation'):
             import psycopg
-            with psycopg.connect(env['DATABASE_URL']) as db:
+            with psycopg.connect(env['DATABASE_URL'], connect_timeout=5,
+                                 options='-c statement_timeout=5000') as db:
                 counts = {name: db.execute(f'SELECT count(*) FROM {name}').fetchone()[0]
                           for name in ['projects', 'tasks', 'comments']}
                 version = db.execute('SHOW server_version').fetchone()[0]
@@ -302,7 +349,8 @@ def execute(args, ui, api):
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         signal.signal(signal.SIGINT, signal.SIG_IGN)
         with stage('cleanup'):
-            errors = cleanup_resources(processes, logs, container, artifacts, database_started)
+            errors = cleanup_resources(processes, logs, container, artifacts, database_started,
+                                       remove_database=database_attempted)
             if errors:
                 timing['cleanup_errors'] = errors
                 print('\n'.join(errors), file=sys.stderr)

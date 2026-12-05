@@ -2,7 +2,9 @@
 import importlib.util
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import Mock, patch
 
@@ -80,6 +82,32 @@ class WorkspaceLockTests(unittest.TestCase):
                 raise ValueError('failure')
             with runner.workspace_lock(path):
                 pass
+
+
+class TimeoutTests(unittest.TestCase):
+    def test_real_hung_process_is_bounded_and_reaped(self):
+        process = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'],
+                                   start_new_session=True)
+        try:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                runner.wait_process(process, 0.05)
+        finally:
+            runner.stop_process(process)
+        self.assertIsNotNone(process.returncode)
+
+    def test_startup_failure_cancels_other_waits(self):
+        stop = threading.Event()
+        stop.set()
+        with self.assertRaisesRegex(RuntimeError, 'cancelled'):
+            runner.wait_process(Mock(), 60, stop)
+        with self.assertRaisesRegex(RuntimeError, 'cancelled'):
+            runner.wait_http('http://127.0.0.1:1', Mock(), 60, stop)
+
+    def test_non_finite_timeout_rejected_before_preparation(self):
+        command = [sys.executable, str(Path(runner.__file__)), '--test-timeout', 'nan']
+        result = subprocess.run(command, text=True, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('finite and positive', result.stderr)
 
 
 if __name__ == '__main__':
