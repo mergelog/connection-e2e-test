@@ -4,6 +4,10 @@
 
 ローカルの全体時間の中央値は1並列24.678秒、8並列7.824秒で、8並列が最小だった。1並列比68.3%、既定の4並列比17.2%短縮した。7並列との差は0.127秒（1.6%）と小さく、9並列では8.047秒へ増えた。
 
+![並列数ごとのpytest時間と全体時間](benchmarks/2026-12-06/worker-counts.png)
+
+点は中央値、縦線は最小・最大。[SVG版](benchmarks/2026-12-06/worker-counts.svg)も保存している。
+
 ## 測定対象
 
 | 対象 | コミットまたはバージョン |
@@ -66,12 +70,25 @@ Ubuntu 22.04.5 / WSL2、Intel Core i7-14700F、WSLに割り当てられた8論�
 
 ## 再実行
 
-3リポジトリを同じ親ディレクトリに配置し、対象SHAをcheckoutして依存関係を準備する。E2Eリポジトリから実行する例：
+測定対象のE2Eコミットには今回追加した計測スクリプトがないため、ツール用checkoutを別に用意する。新しい作業ディレクトリに次の構成を作り、測定対象3リポジトリは上記SHAをcheckoutする。
+
+```text
+workspace/
+  benchmark-tools/          # この資料とscripts/benchmark.pyを含むブランチ
+  connection-e2e-angular/   # UIの測定対象SHA
+  connection-e2e-python/    # APIの測定対象SHA
+  connection-e2e-test/      # E2Eの測定対象SHA
+```
+
+親ディレクトリから、Python 3.11の仮想環境を有効にして実行する例：
 
 ```bash
-python scripts/install.py --with-deps
-python scripts/benchmark.py --workspace .. \
-  --output ../benchmark-results-new \
+# ツール用checkoutがない場合
+git clone --branch bench/e2e-workers-1-9 \
+  https://github.com/mergelog/connection-e2e-test.git benchmark-tools
+python connection-e2e-test/scripts/install.py --with-deps
+python benchmark-tools/scripts/benchmark.py --workspace . \
+  --output benchmark-results-new \
   --workers 1 2 3 4 5 6 7 8 9 --repeats 3
 ```
 
@@ -86,3 +103,5 @@ GitHub Actionsでは、workflowが既定ブランチに入った後、Actionsの
 - [ローカルの各回の証跡](benchmarks/2026-12-06/local/evidence.json)：元のtimings・isolation・versions・JUnitの集計属性。
 - ローカル環境：[1〜4並列](benchmarks/2026-12-06/local/environment-workers-1-4.json)、[5〜7並列](benchmarks/2026-12-06/local/environment-workers-5-7.json)、[8〜9並列](benchmarks/2026-12-06/local/environment-workers-8-9.json)。
 - [計測スクリプト](../scripts/benchmark.py)。
+
+グラフは `matplotlib==3.11.2` を導入した別環境で `python scripts/plot_worker_benchmark.py` を実行すると再生成できる。描画用の依存関係はE2Eの依存関係に含めない。
