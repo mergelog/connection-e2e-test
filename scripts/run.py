@@ -245,10 +245,14 @@ def execute(args, ui, api, start, preflight_seconds):
     api_port, ui_port = free_port(), free_port()
     while ui_port == api_port:
         ui_port = free_port()
+    external_port = free_port()
+    while external_port in [api_port, ui_port]:
+        external_port = free_port()
     env = os.environ.copy()
     env.update(API_URL=f'http://127.0.0.1:{api_port}', BASE_URL=f'http://127.0.0.1:{ui_port}')
+    env['EXTERNAL_API_URL'] = f'http://127.0.0.1:{external_port}'
     timing['resources'] = {'postgres_container': container, 'api_url': env['API_URL'],
-                           'ui_url': env['BASE_URL']}
+                           'ui_url': env['BASE_URL'], 'external_url': env['EXTERNAL_API_URL']}
     code = 1
     directories = {'ui': ui, 'api': api, 'e2e': ROOT}
     versions = {}
@@ -328,12 +332,15 @@ def execute(args, ui, api, start, preflight_seconds):
                                          '--directory', str(ui / 'dist/connection-e2e-angular/browser'),
                                          '--api-target', env['API_URL'], '--port', str(ui_port)], ui)
                 env['DATABASE_URL'] = database.result()
+                external_process = spawn('external', [sys.executable, str(ROOT / 'scripts/mock_external.py'),
+                                                     '--port', str(external_port)], ROOT)
                 api_process = spawn('api', [sys.executable, '-m', 'uvicorn', 'app.main:app',
                                            '--host', '127.0.0.1', '--port', str(api_port)], api)
                 with stage('server_ready'):
                     waiting = [executor.submit(wait_http, url, process, args.startup_timeout, stop)
                                for url, process in [(env['BASE_URL'], ui_process),
-                                                    (env['API_URL'] + '/api/health', api_process)]]
+                                                    (env['API_URL'] + '/api/health', api_process),
+                                                    (env['EXTERNAL_API_URL'] + '/health', external_process)]]
                     for ready in as_completed(waiting):
                         ready.result()
             except BaseException:
