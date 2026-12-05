@@ -4,18 +4,22 @@ import argparse
 import csv
 from datetime import datetime, timezone
 import json
+import math
 import os
 from pathlib import Path
 import platform
 import shutil
+import signal
 import statistics
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
+from provenance import snapshot
+
 
 def capture(*command, cwd=None):
-    return subprocess.check_output(command, cwd=cwd, text=True).strip()
+    return subprocess.check_output(command, cwd=cwd, text=True, timeout=60).strip()
 
 
 def write_json(path, value):
@@ -29,6 +33,7 @@ def read_json(path):
 def summarize(output, rows, workers, planned, state):
     measured = [row for row in rows if row['valid'] and not row['warmup']]
     summary = {'state': state, 'completed_measurements': len(measured),
+               'invalid_runs': sum(not row['valid'] for row in rows),
                'planned_measurements': planned, 'workers': {}}
     for count in workers:
         samples = [row for row in measured if row['workers'] == count]
@@ -56,7 +61,8 @@ def summarize(output, rows, workers, planned, state):
             writer.writerows(rows)
     lines = ['# E2E worker benchmark', '',
              f'State: {state}. Valid measured runs: {len(measured)}/{planned}.', '',
-             'Warmup and installation excluded. Total includes build, startup and cleanup.', '',
+             'Warmup and installation excluded. Total includes runner preflight, build, startup and cleanup.',
+             f"Invalid runs: {summary['invalid_runs']} (excluded from timing summaries).", '',
              '| Workers | Runs | pytest median s | Total median s | Total min–max s |',
              '| ---: | ---: | ---: | ---: | ---: |']
     for count, entry in summary['workers'].items():
@@ -66,12 +72,65 @@ def summarize(output, rows, workers, planned, state):
     (output / 'summary.md').write_text('\n'.join(lines) + '\n')
 
 
-def run_case(e2e, output, count, repeat, warmup, commits):
+def evidence(artifacts, count, commits, expected_tests, code):
+    errors = []
+    def document(name):
+        try:
+            value = json.loads((artifacts / name).read_text())
+            if not isinstance(value, dict):
+                raise ValueError('expected an object')
+            return value
+        except (OSError, ValueError) as error:
+            errors.append(f'{name}: {error}')
+            return {}
+    timing, isolation, versions = [document(name) for name in
+                                    ['timings.json', 'isolation.json', 'versions.json']]
+    counts = dict.fromkeys(['tests', 'failures', 'errors', 'skipped'], 0)
+    pytest_seconds = None
+    try:
+        root = ET.parse(artifacts / 'junit.xml').getroot()
+        cases = list(root.iter('testcase'))
+        counts = {'tests': len(cases), **{key: sum(case.find(tag) is not None for case in cases)
+                  for key, tag in [('failures', 'failure'), ('errors', 'error'), ('skipped', 'skipped')]}}
+        suites = [suite for suite in root.iter('testsuite') if suite.find('testsuite') is None]
+        pytest_seconds = round(sum(float(suite.attrib['time']) for suite in suites), 3)
+        if not math.isfinite(pytest_seconds) or pytest_seconds <= 0:
+            raise ValueError('invalid testsuite time')
+    except (OSError, ValueError, KeyError, ET.ParseError) as error:
+        errors.append(f'junit.xml: {error}')
+    if code != 0 or timing.get('exit_code') != 0:
+        errors.append('runner failed')
+    if timing.get('workers') != count or timing.get('mode') != 'parallel':
+        errors.append('execution settings differ')
+    if counts != {'tests': expected_tests, 'failures': 0, 'errors': 0, 'skipped': 0}:
+        errors.append(f'test counts differ from expected {expected_tests}: {counts}')
+    if any(type(isolation.get(f'remaining_{table}')) is not int or
+           isolation.get(f'remaining_{table}') != 0 for table in ['projects', 'tasks', 'comments']):
+        errors.append('isolation not proven')
+    if any(versions.get(key) != value for key, value in commits.items()):
+        errors.append('commit mismatch')
+    if versions.get('worktrees_unchanged') is False:
+        errors.append('sources changed during execution')
+    stages = timing.get('stages', {})
+    if not isinstance(stages, dict):
+        stages = {}
+    for value in [timing.get('total_seconds'), stages.get('tests')]:
+        if type(value) not in [int, float] or not math.isfinite(value) or value <= 0:
+            errors.append('missing or invalid elapsed time')
+    return timing, isolation, counts, pytest_seconds, stages, errors
+
+
+def run_case(e2e, output, count, repeat, warmup, commits, expected_tests,
+             directories, worktrees, isolated_artifacts):
     label = f'warmup-w{count}' if warmup else f'w{count}-run{repeat}'
     destination = output / label
     destination.mkdir()
     command = [sys.executable, str(e2e / 'scripts/run.py'), '--skip-install',
                '--mode', 'parallel', '--workers', str(count)]
+    if isolated_artifacts:
+        command += ['--artifacts-dir', str(destination / 'artifacts')]
+    if {key: snapshot(path) for key, path in directories.items()} != worktrees:
+        raise RuntimeError('Sources changed before measurement; restart the benchmark')
     write_json(destination / 'command.json', command)
     started = datetime.now(timezone.utc).isoformat()
     load_start = os.getloadavg()[0]
@@ -98,26 +157,17 @@ def run_case(e2e, output, count, repeat, warmup, commits):
                 raise
     finally:
         artifacts = e2e / 'artifacts'
-        if artifacts.exists():
+        if artifacts.exists() and not isolated_artifacts:
             shutil.copytree(artifacts, destination / 'artifacts')
     artifacts = destination / 'artifacts'
-    timing = read_json(artifacts / 'timings.json')
-    isolation = read_json(artifacts / 'isolation.json')
-    versions = read_json(artifacts / 'versions.json')
-    junit = artifacts / 'junit.xml'
-    suites = ET.parse(junit).getroot().findall('.//testsuite') if junit.exists() else []
-    counts = {key: sum(int(suite.get(key, 0)) for suite in suites)
-              for key in ('tests', 'failures', 'errors', 'skipped')}
-    valid = (code == 0 and timing.get('exit_code') == 0
-             and timing.get('workers') == count and timing.get('mode') == 'parallel'
-             and counts == {'tests': 50, 'failures': 0, 'errors': 0, 'skipped': 0}
-             and all(isolation.get(f'remaining_{table}') == 0
-                     for table in ('projects', 'tasks', 'comments'))
-             and all(versions.get(key) == value for key, value in commits.items()))
-    stages = timing.get('stages', {})
+    timing, isolation, counts, pytest_seconds, stages, errors = evidence(
+        artifacts, count, commits, expected_tests, code)
+    if {key: snapshot(path) for key, path in directories.items()} != worktrees:
+        errors.append('sources changed during measurement')
+    valid = not errors
     row = {'label': label, 'workers': count, 'repeat': repeat, 'warmup': warmup,
            'valid': valid, 'started_at_utc': started, 'exit_code': code, **counts,
-           'pytest_seconds': round(sum(float(s.get('time', 0)) for s in suites), 3),
+           'pytest_seconds': pytest_seconds,
            'total_seconds': timing.get('total_seconds'),
            **{f'{key}_seconds': stages.get(key) for key in
               ('ui_build', 'database_start', 'server_ready', 'isolation', 'cleanup')},
@@ -125,7 +175,7 @@ def run_case(e2e, output, count, repeat, warmup, commits):
               for table in ('projects', 'tasks', 'comments')},
            'load_1m_start': round(load_start, 3),
            'load_1m_end': round(os.getloadavg()[0], 3),
-           'tests_stage_seconds': stages.get('tests')}
+           'tests_stage_seconds': stages.get('tests'), 'validation_errors': '; '.join(errors)}
     write_json(destination / 'result.json', row)
     print(f"[benchmark] END {label}: valid={valid} total={row['total_seconds']}s", flush=True)
     return row
@@ -143,16 +193,21 @@ def main():
         parser.error('workers and repeats must be positive')
     workspace, output = args.workspace.resolve(), args.output.resolve()
     e2e = workspace / 'connection-e2e-test'
-    if output.is_relative_to(e2e / 'artifacts'):
-        parser.error('output must be outside connection-e2e-test/artifacts')
     directories = {'ui': workspace / 'connection-e2e-angular',
                    'api': workspace / 'connection-e2e-python', 'e2e': e2e}
-    commits = {key: capture('git', 'rev-parse', 'HEAD', cwd=path)
-               for key, path in directories.items()}
-    dirty = {key: capture('git', 'status', '--porcelain', '--untracked-files=no', cwd=path)
-             for key, path in directories.items()}
+    if any(output.is_relative_to(path) for path in directories.values()):
+        parser.error('output must be outside all target repositories')
+    worktrees = {key: snapshot(path) for key, path in directories.items()}
+    commits = {key: tree['sha'] for key, tree in worktrees.items()}
+    dirty = {key: tree['status'] for key, tree in worktrees.items()}
     if any(dirty.values()):
-        parser.error(f'target repositories have tracked changes: {dirty}')
+        parser.error(f'target repositories have uncommitted or untracked changes: {dirty}')
+    collected = capture(sys.executable, '-m', 'pytest', '--collect-only', '-q', '--color=no',
+                        '-o', 'addopts=', cwd=e2e)
+    expected_tests = sum(line.startswith('tests/') and '::' in line for line in collected.splitlines())
+    if not expected_tests:
+        parser.error('no E2E tests collected')
+    isolated_artifacts = '--artifacts-dir' in capture(sys.executable, str(e2e / 'scripts/run.py'), '--help')
     order = []
     for repeat in range(1, args.repeats+1):
         offset = ((repeat-1)//2 * (len(workers)//2)) % len(workers)
@@ -167,7 +222,9 @@ def main():
         'node': capture('node', '--version'), 'npm': capture('npm', '--version'),
         'platform': platform.platform(), 'cpu_affinity_count': len(os.sched_getaffinity(0)),
         'lscpu': json.loads(capture('lscpu', '--json')), 'memory': capture('free', '-b'),
-        'commits': commits, 'dirty_tracked_files': dirty, 'docker': capture('docker', 'version'),
+        'commits': commits, 'worktrees': worktrees, 'dirty_tracked_files': dirty,
+        'expected_tests': expected_tests, 'isolated_artifacts': isolated_artifacts,
+        'docker': capture('docker', 'version'),
         'postgres_image': read_json(e2e / 'runtime.json')['postgres_image'],
         'postgres_digests': json.loads(capture('docker', 'image', 'inspect',
                           read_json(e2e / 'runtime.json')['postgres_image'],
@@ -185,15 +242,22 @@ def main():
     write_json(output / 'environment.json', metadata)
     rows = []
     state = 'failed'
+    def interrupt(signum, frame):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, interrupt)
     try:
         for count, repeat, warmup in [(max(workers), 0, True),
                                        *((count, repeat, False) for count, repeat in order)]:
-            row = run_case(e2e, output, count, repeat, warmup, commits)
+            row = run_case(e2e, output, count, repeat, warmup, commits, expected_tests,
+                           directories, worktrees, isolated_artifacts)
             rows.append(row)
             summarize(output, rows, workers, len(order), 'running')
             if not row['valid']:
                 raise RuntimeError(f"{row['label']} failed validation; see {output}")
         state = 'complete'
+    except KeyboardInterrupt:
+        state = 'interrupted'
+        raise
     finally:
         summarize(output, rows, workers, len(order), state)
     print('[benchmark] COMPLETE', flush=True)
