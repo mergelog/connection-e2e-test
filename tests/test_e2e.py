@@ -535,6 +535,7 @@ def test_comment_history_scroll(long_comments, db, seeded):
     assert history.evaluate("el => el.scrollTop") > 0
     assert abs(long_comments.evaluate("window.scrollY") - before) < 2
     last.get_by_role("button", name="コメント18を削除", exact=True).click()
+    expect(long_comments.get_by_role("dialog", name="コメントを削除しますか？")).to_be_visible()
     long_comments.keyboard.press("Escape")
     expect(long_comments.get_by_role("dialog")).to_have_count(0)
     expect(last).to_be_in_viewport()

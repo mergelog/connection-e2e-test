@@ -111,16 +111,23 @@ def main():
         processes.append(process)
         return process
 
+    def run_command(command, directory):
+        process = subprocess.Popen(command, cwd=directory, env=env, start_new_session=True)
+        processes.append(process)
+        result = process.wait()
+        if result:
+            raise subprocess.CalledProcessError(result, command)
+
     signal.signal(signal.SIGTERM, interrupt)
     try:
         if not args.skip_install:
             with stage('install'):
-                subprocess.run([sys.executable, str(ROOT / 'scripts/install.py'),
-                                '--ui-dir', str(ui), '--api-dir', str(api)], check=True)
+                run_command([sys.executable, str(ROOT / 'scripts/install.py'),
+                             '--ui-dir', str(ui), '--api-dir', str(api)], ROOT)
         with ThreadPoolExecutor(max_workers=2) as executor:
             database = executor.submit(start_db)
             with stage('ui_build'):
-                subprocess.run(['npm', 'run', 'build'], cwd=ui, check=True)
+                run_command(['npm', 'run', 'build'], ui)
             # No development server/rebuild: use the production files built above.
             ui_process = spawn('ui', [sys.executable, str(ROOT / 'scripts/serve_ui.py'),
                                      '--directory', str(ui / 'dist/connection-e2e-angular/browser'),

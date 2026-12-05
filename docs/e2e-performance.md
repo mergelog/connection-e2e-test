@@ -52,9 +52,9 @@ fixtureはすべてケース単位のままで、プロジェクト・タスク�
 
 全体は **122.4秒 → 87.7秒、28.3%短縮**。改善後も終了時のプロジェクト・タスク・コメントはすべて0件。
 
-<!-- CONTROLLED_2_WORKERS -->
+改善後を2 workersにそろえた対照実行でも50/50成功（pytest 70.443秒、全体 87.100秒、DB残件数0）。旧2 workersの122.395秒に対して約28.8%短縮した。今回のPCでは改善後2 workersと4 workersの差は1%未満で、worker増加だけによる改善は確認できていない。CPU負荷が高い場合は --workers 2 を選べる。
 
-測定の控えは artifacts/performance/baseline-2/ と optimized-4/ に保存。
+測定の控えは artifacts/performance/baseline-2/ 、optimized-4/、optimized-2/ に保存。
 
 初回ダウンロード、CPU負荷、キャッシュの有無で時間は変動する。単発測定値であり、すべての環境に同じ短縮率を保証するものではない。各施策単独の寄与率は測定していない。
 
