@@ -54,7 +54,7 @@ mockは独立した所有HTTPプロセスで、バックエンドの外側に配
 
 追加100件の機能版を3リポジトリでcommitして固定。worker=1/4/8、各3測定＋8workersでwarmup1回、同一ホストで直列実施、依存導入時間を除外。各試行はUIビルド・新規DB/API/UI/mock・150件・回収を含む。順番は反転・ローテーションし、未コミット変更なし、SHA/非変更/成果物/件数を検査する。
 
-結果の記入と採否判断は計測完了後に行う。
+最初の修正後計測で待機不備を検出したため、修正して新しい出力先で最終計測を行う。
 
 ## 採用した運用改善
 
@@ -77,20 +77,24 @@ mockは独立した所有HTTPプロセスで、バックエンドの外側に配
 | 操作 | 終了 | 全体wall秒 | 証拠・回収 |
 | --- | ---: | ---: | --- |
 | 5秒待機するケースに2秒のケース期限 | 1 | 9.060 | pytest tests段階約2.2秒で停止。stack/逐次event保持。fixture中断でproject1件を実数記録し、そのDBを削除 |
+| 2workersの実workerに2秒のケース期限 | 1 | 9.514 | worker停止をJUnitのerror1件として記録、途中event保持、所有DB回収 |
 | pytest全体の期限0.5秒 | 1 | 4.043 | 途中ログ保持、専用コンテナ削除、全ポート閉鎖 |
 | 実ケースsetup後にrunnerへSIGTERM | 130 | 9.115 | 専用コンテナ削除、全ポート閉鎖 |
 | 所有mockのPIDだけをSIGKILL | 1 | 9.516 | 1件の失敗をJUnit・スクリーンショット・traceへ記録、5テーブル残件0、回収成功 |
 | --last-failed --fail-fast | 0 | 10.866 | 上記の失敗1件だけ再実行、成功、5テーブル残件0 |
 | --workload instant | 0 | 5.443 | 8件成功、全POSTなしを確認するケース群、5テーブル残件0 |
 | --workload slow | 0 | 12.623 | 5件成功、5テーブル残件0 |
+| slowケースIDとinstant選択の組み合わせ | 1 | 0.735 | 対象0件をDB/build前に検出し終了 |
 
-7実行とも開始/終了のソース状態一致、cleanupエラーなし、コンテナ削除、API/UI/mockの全ポート閉鎖を照合した。wall秒はPython起動や結果照合も含むprobe側の時間で、ベンチマークのrunner全体とは区別する。回収には実行中のAPIを停止する時間も含まれるため、ケース期限2秒と全体9秒は矛盾しない。
+9実行とも開始/終了のソース状態一致、cleanupエラーなし、コンテナ削除、API/UI/mockの全ポート閉鎖を照合した。wall秒はPython起動や結果照合も含むprobe側の時間で、ベンチマークのrunner全体とは区別する。回収には実行中のAPIを停止する時間も含まれるため、ケース期限2秒と全体9秒は矛盾しない。
 
-CSVの非同期競合は、実際のFile.textを保留して、選択解除・新旧ファイルの読込完了順逆転・100KB超の3probeを実施し、3件成功、5テーブル残件0を確認した。これらはベンチマークの150ケースと別枠で、元の150件のテストソースを比較前後で同一に維持している。
+CSVの非同期競合は、実際のFile.textを保留して、選択解除・新旧ファイルの読込完了順逆転・100KB超の3probeを実施し、3件成功、5テーブル残件0を確認した。これらはベンチマークの150ケースと別枠である。
+
+最初の修正後計測（mixed-workloads-after）はwarmup成功後、1workerで二画面取込の待機不備が発生し、無効試行として停止した。クリック直後に古い「有効なボタン」を拾う場合があったため、最終結果の文言を待つように修正した。全150件のID・入力・操作は維持し、この待機assertionのみを変更して新しい出力先で再計測する。修正した二画面の同時取込は、別枠のstress probeで30回連続成功した。前後の比較は運用改善全体の差であり、個々の変更の速度改善率には使わない。失敗試行は削除しない。
 
 ## ローカル証拠と再実行
 
-workspaceの `benchmarks/mixed-workloads-before/` と `mixed-workloads-after/` にenvironment、各runのcommand/result、全artifact、summaryを保存する。`mixed-workloads-probes/` には期限とヘッダーの前後JSON、障害注入のoperational-results.json、再実行スクリプト、CSV競合のprobeと結果を保存した。repo内の `artifacts/mixed-case-timeout/` は却下したSIGALRM案の失敗記録である。workspace側のbenchmarksはGit pushに含まれない。
+workspaceの `benchmarks/mixed-workloads-before/` と `mixed-workloads-after-fixed/` にenvironment、各runのcommand/result、全artifact、summaryを保存する。`mixed-workloads-probes/` には期限とヘッダーの前後JSON、障害注入のoperational-results.json、再実行スクリプト、CSV競合のprobeと結果を保存した。repo内の `artifacts/mixed-case-timeout/` は却下したSIGALRM案の失敗記録である。workspace側のbenchmarksはGit pushに含まれない。
 
 ```bash
 # workspaceから実行。3リポジトリの内容を計測中に変更しない

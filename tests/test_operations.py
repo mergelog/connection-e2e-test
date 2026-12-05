@@ -1,6 +1,7 @@
 """100 distinct operational contracts over browser, API, DB and real mock HTTP."""
 import csv
 import io
+import re
 import time
 from uuid import uuid4
 from playwright.sync_api import expect
@@ -329,7 +330,10 @@ def test_external_concurrent_tabs(operations, context, base_url, db, project, sc
         tab.get_by_label('カタログID', exact=True).fill(source)
         tab.get_by_role('button', name='外部から取り込む', exact=True).click()
     for tab in [operations, other]:
-        expect(tab.get_by_role('button', name='外部から取り込む', exact=True)).to_be_enabled(timeout=10000)
+        # The initially enabled button can still be visible before Angular
+        # renders the click. Wait for the operation's final result instead.
+        expect(tab.get_by_role('status')).to_have_text(
+            re.compile(r'^(1件を取り込みました|取り込み済みです)$'), timeout=10000)
     messages = [tab.get_by_role('status').inner_text() for tab in [operations, other]]
     assert sorted(messages) == sorted(['1件を取り込みました', '取り込み済みです'])
     assert len(tasks(db, project)) == 1
