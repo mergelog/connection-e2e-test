@@ -23,6 +23,7 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 - 1〜9並列の各3回の記録と再実行方法は[並列数別ベンチマーク](docs/e2e-worker-benchmark.md)を参照してください。
 - 改善内容・比較結果・計測方法は[全体時間の改善](docs/e2e-performance.md)を参照してください。`artifacts/timings.json`で各段階と全体の秒数を確認できます。
 - CIは共通workflow内で既定2分割し、各シャードを4 workersで実行します。ローカルは既定1分割・4 workersです。[シャーディングと設定の管理](docs/e2e-sharding.md)に、E2E側だけで運用できる理由と検証方法を記載しています。
+- [シャーディングのActions測定結果](docs/e2e-sharding-poc.md)に、1・2分割各3回の全体時間、テスト時間、ジョブ実行時間の合計と証拠を記載しています。
 - 初回は依存関係・Chromium・npmパッケージも準備します。LinuxでChromiumのOS依存ライブラリがない場合は `python -m playwright install --with-deps chromium` も実行してください。
 - `--ui-dir` / `--api-dir` で隣接以外の配置を指定できます。
 - `--workers 4` で並列数を指定します。既定はparallel・4 workersです。
