@@ -95,7 +95,7 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 - 必須inputs: `ui_ref`、`api_ref`、`e2e_ref`。
 - 任意inputs: `mode`（既定 `parallel`）、`workers`（既定4）、`test`（個別ノードID）。
 - `shards` は共通workflowの任意input（既定2、1〜16）。E2E側の手動実行では1・2・4分割を選べます。UI/API側の呼び出しは変更せず、共通の既定値を使います。直列・個別テストは1分割で実行します。
-- 全シャードの対象ケースID、全phase、JUnit、ソースSHAと非変更、DB残件数、cleanupを `Verify all shards` ジョブで照合します。一部シャードの欠落・失敗は全体成功になりません。
+- 全シャードの対象ケースID、全phase、JUnit、ソースSHAと非変更、DB残件数、cleanupを最後の `e2e` ジョブで照合します。UI/APIの必須チェック名 `e2e / e2e` を維持し、準備失敗や一部シャードの欠落・失敗は全体成功になりません。
 - 任意secret: `REPOS_READ_TOKEN`（別の非公開リポジトリを読む場合）。
 - checkoutは取得元リポジトリを3つとも明示します。
 - UI/API側では `main` 向けPRの作成・更新時に実行し、起動元はPRの変更をマージ先へ仮に取り込んだコミット、相手側は取得時点の最新 `main` を使用します。

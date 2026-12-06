@@ -186,9 +186,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   acceptance:
-    name: Verify all shards
+    # UI/API branch protection requires the existing "e2e / e2e" check.
+    name: e2e
     needs: [plan, e2e]
-    if: ${{ always() && needs.plan.result == 'success' }}
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -196,7 +197,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: mergelog/connection-e2e-test
-          ref: ${{ needs.plan.outputs.e2e }}
+          ref: ${{ needs.plan.outputs.e2e || inputs.e2e_ref }}
           path: connection-e2e-test
           token: ${{ secrets.REPOS_READ_TOKEN || github.token }}
           persist-credentials: false
@@ -215,9 +216,11 @@ jobs:
         if: always()
         env:
           MATRIX_RESULT: ${{ needs.e2e.result }}
+          PLAN_RESULT: ${{ needs.plan.result }}
         run: |
           python connection-e2e-test/scripts/sharding.py aggregate --root shard-results --plan plan/shard-plan.json --output aggregate/shard-summary.json
           test "$MATRIX_RESULT" = success
+          test "$PLAN_RESULT" = success
       - name: Summarize all shards
         if: always()
         shell: python

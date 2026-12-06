@@ -134,7 +134,9 @@ E2Eリポジトリの `Actions → Verify shared E2E → Run workflow` で対象
 
 ケースIDをソートして交互に配分します。各workerは起動前に保存した `shard-manifest.json` と再収集結果が一致することを確認します。空シャードは起動前にエラーとし、複数シャードと `--last-failed` や個別指定との併用はローカルrunnerで拒否します。
 
-CIは `plan → shard群 → Verify all shards` の3段階です。planで3ソースのrefをSHAに確定し、全シャードで共有します。各シャードの成果物と `e2e-acceptance-*` の `shard-summary.json` に照合結果が残ります。準備・集約ジョブの追加時間も含めて速度を評価します。
+CIは `plan → shard群 → e2e（全体判定）` の3段階です。最後のジョブ名はUI/APIが必須にしている `e2e / e2e` を維持します。planが失敗した場合も全体判定を実行し、チェックを成功扱いにしません。
+
+planで3ソースのrefをSHAに確定し、全シャードで共有します。各シャードの成果物と `e2e-acceptance-*` の `shard-summary.json` に照合結果が残ります。準備・集約ジョブの追加時間も含めて速度を評価します。
 
 ### 共通workflowを反映する順序
 
