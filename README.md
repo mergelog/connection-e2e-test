@@ -22,7 +22,7 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 - UIは本番ビルドを1回だけ行い、その成果物をAPIプロキシ付きサーバーで配信します。
 - 1〜9並列の各3回の記録と再実行方法は[並列数別ベンチマーク](docs/e2e-worker-benchmark.md)を参照してください。
 - 改善内容・比較結果・計測方法は[全体時間の改善](docs/e2e-performance.md)を参照してください。`artifacts/timings.json`で各段階と全体の秒数を確認できます。
-- CIは共通workflow内で既定2分割し、各シャードを4 workersで実行します。ローカルは既定1分割・4 workersです。[シャーディングと設定の管理](docs/e2e-sharding.md)に、E2E側だけで運用できる理由と検証方法を記載しています。
+- CI・ローカルともに1台・既定4 workersで実行します。シャーディングPoCは終了し、実装を理由付きでコメントアウトして無効化しています。[シャーディングと設定の管理](docs/e2e-sharding.md)に仕組みと再評価時の復帰範囲を記載しています。
 - [シャーディングのActions測定結果](docs/e2e-sharding-poc.md)に、1・2分割各3回の全体時間、テスト時間、ジョブ実行時間の合計と証拠を記載しています。
 - 初回は依存関係・Chromium・npmパッケージも準備します。LinuxでChromiumのOS依存ライブラリがない場合は `python -m playwright install --with-deps chromium` も実行してください。
 - `--ui-dir` / `--api-dir` で隣接以外の配置を指定できます。
@@ -95,8 +95,7 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 
 - 必須inputs: `ui_ref`、`api_ref`、`e2e_ref`。
 - 任意inputs: `mode`（既定 `parallel`）、`workers`（既定4）、`test`（個別ノードID）。
-- `shards` は共通workflowの任意input（既定2、1〜16）。E2E側の手動実行では1・2・4分割を選べます。UI/API側の呼び出しは変更せず、共通の既定値を使います。直列・個別テストは1分割で実行します。
-- 全シャードの対象ケースID、全phase、JUnit、ソースSHAと非変更、DB残件数、cleanupを最後の `e2e` ジョブで照合します。UI/APIの必須チェック名 `e2e / e2e` を維持し、準備失敗や一部シャードの欠落・失敗は全体成功になりません。
+- 現在は通常の単一 `e2e` ジョブのみを実行し、UI/APIの必須チェック名 `e2e / e2e` を維持します。シャーディング用の入力・準備・matrix・集約ジョブはコメントアウト済みです。
 - 任意secret: `REPOS_READ_TOKEN`（別の非公開リポジトリを読む場合）。
 - checkoutは取得元リポジトリを3つとも明示します。
 - UI/API側では `main` 向けPRの作成・更新時に実行し、起動元はPRの変更をマージ先へ仮に取り込んだコミット、相手側は取得時点の最新 `main` を使用します。

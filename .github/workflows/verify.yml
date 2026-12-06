@@ -1,5 +1,4 @@
 name: Verify shared E2E
-run-name: E2E ${{ github.event_name }} shards=${{ inputs.shards || 'default' }} ${{ inputs.experiment || '' }}
 on:
   push:
     branches: [main]
@@ -21,15 +20,6 @@ on:
         type: choice
         options: [all, slow, instant]
         default: all
-      shards:
-        description: CI shards (workers remain 4 per shard)
-        type: choice
-        options: ['1', '2', '4']
-        default: '2'
-      experiment:
-        description: Optional label for comparing executions
-        type: string
-        default: ''
 permissions:
   contents: read
 concurrency:
@@ -44,7 +34,63 @@ jobs:
       e2e_ref: ${{ github.sha }}
       mode: parallel
       workers: 4
-      shards: ${{ fromJSON(inputs.shards || '2') }}
       workload: ${{ inputs.workload || 'all' }}
     secrets:
       REPOS_READ_TOKEN: ${{ secrets.REPOS_READ_TOKEN }}
+
+# シャーディングPoCは2026-12-06に終了し、以下の実装をコメントアウトして無効化。
+# 理由: 174件では導入前117秒に対し2分割の中央値122秒で、追加コストに見合う全体短縮を確認できなかった。
+# 現在は上の通常workflow（1台・既定4 workers）のみを実行する。
+# 以下は測定済みのPoC全体を保存した参照用の代替定義であり、単純追記で有効化しない。
+# 再評価時は上の定義と置き換え、runner・専用モジュール・検査も一式で戻す。
+# 測定結果と復帰範囲: docs/e2e-sharding-poc.md / docs/e2e-sharding.md
+# name: Verify shared E2E
+# run-name: E2E ${{ github.event_name }} shards=${{ inputs.shards || 'default' }} ${{ inputs.experiment || '' }}
+# on:
+#   push:
+#     branches: [main]
+#   pull_request:
+#     branches: [main]
+#     types: [opened, synchronize, reopened, ready_for_review]
+#   workflow_dispatch:
+#     inputs:
+#       ui_ref:
+#         description: UI branch, tag or SHA
+#         type: string
+#         default: main
+#       api_ref:
+#         description: API branch, tag or SHA
+#         type: string
+#         default: main
+#       workload:
+#         description: Workload to investigate (all is the acceptance suite)
+#         type: choice
+#         options: [all, slow, instant]
+#         default: all
+#       shards:
+#         description: CI shards (workers remain 4 per shard)
+#         type: choice
+#         options: ['1', '2', '4']
+#         default: '2'
+#       experiment:
+#         description: Optional label for comparing executions
+#         type: string
+#         default: ''
+# permissions:
+#   contents: read
+# concurrency:
+#   group: shared-e2e-${{ github.event.pull_request.number || github.ref }}
+#   cancel-in-progress: true
+# jobs:
+#   e2e:
+#     uses: ./.github/workflows/e2e.yml
+#     with:
+#       ui_ref: ${{ inputs.ui_ref || 'main' }}
+#       api_ref: ${{ inputs.api_ref || 'main' }}
+#       e2e_ref: ${{ github.sha }}
+#       mode: parallel
+#       workers: 4
+#       shards: ${{ fromJSON(inputs.shards || '2') }}
+#       workload: ${{ inputs.workload || 'all' }}
+#     secrets:
+#       REPOS_READ_TOKEN: ${{ secrets.REPOS_READ_TOKEN }}

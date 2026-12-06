@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "date_jst": "2026-12-06",
+  "status": "PoC complete; sharding commented out and disabled",
+  "branch": "feature/e2e-sharding-poc",
+  "normal_ci_jobs": [
+    "e2e"
+  ],
+  "workers": 4,
+  "active_runtime_equivalent_to": "6d15094d0164a33d0a09d8f085082c411b4d180c",
+  "equivalence_checks": {
+    "runner_ast": true,
+    "workflow_yaml": true,
+    "dedicated_modules_fully_commented": true
+  },
+  "local_infrastructure": {
+    "passed": 21,
+    "skipped": 0
+  },
+  "local_e2e": {
+    "passed": 174,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "same_case_ids_as_poc": true,
+    "all_phases_passed": true,
+    "sources_unchanged": true,
+    "remaining": {
+      "remaining_comments": 0,
+      "remaining_external_imports": 0,
+      "remaining_project_notes": 0,
+      "remaining_projects": 0,
+      "remaining_tasks": 0,
+      "checked_tables": [
+        "comments",
+        "external_imports",
+        "project_notes",
+        "projects",
+        "tasks"
+      ],
+      "postgres_version": "18.7 (Debian 18.7-1.pgdg13+5)"
+    },
+    "cleanup_success": true,
+    "total_seconds": 32.911,
+    "tests_seconds": 27.49,
+    "shard_manifest_generated": false,
+    "shard_stages_executed": false
+  },
+  "tested_local_e2e_source": {
+    "sha": "6bb8c596cd90c07de8c4f550dbde79ce8476a450",
+    "dirty": true,
+    "status": "M .github/workflows/e2e.yml\n M .github/workflows/verify.yml\n M README.md\n M docs/e2e-sharding-poc.md\n M docs/e2e-sharding.md\n M scripts/run.py\n M scripts/shard_plugin.py\n M scripts/sharding.py\n M scripts/tests/test_sharding.py",
+    "tracked_diff_sha256": "e02bc5dde3c61a30338acd3d68c58018f479141fddc76707652d2f83acb751ef",
+    "untracked_sha256": {}
+  },
+  "local_artifacts": "connection-e2e-test/artifacts/sharding-disabled-local/",
+  "note": "Local E2E ran against the pre-commit working tree. Active runner AST and workflow YAML match the cited pre-sharding main; historical sharding measurement evidence is unchanged."
+}
