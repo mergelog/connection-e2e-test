@@ -104,6 +104,8 @@ python scripts/run.py --skip-install --mode individual --test tests/test_e2e.py:
 
 ## マージ条件と自動マージ
 
+Dependabotが作成するUI/APIのPRを、単体テスト → 共通E2E → 自動マージへつなぐ導入手順は、[Dependabot導入指南](docs/dependabot-adoption.md)を参照してください。現状との差分、workflow設定例、必須チェック、secret、導入時の確認方法をまとめています。
+
 UI・APIリポジトリの `main` では、GitHub Actionsの `e2e / e2e` を必須チェックにし、マージ先の最新状態での成功を管理者にも要求しています。同じリポジトリ内の非Draft PRは、自動マージのworkflowで設定され、必須E2Eの成功後にマージコミットで取り込まれます。Draftはレビュー準備完了後に設定し、forkからのPRはメンテナーが対応します。
 
 このE2EリポジトリのPRには、自動マージ設定を適用していません。PRと手動実行では `Verify shared E2E` が、この変更のE2Eと最新mainのUI/APIを4並列で検証します。共通workflowはUI・API側からも呼び出されます。
