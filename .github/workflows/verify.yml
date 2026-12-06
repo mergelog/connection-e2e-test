@@ -1,4 +1,5 @@
 name: Verify shared E2E
+run-name: E2E ${{ github.event_name }} shards=${{ inputs.shards || 'default' }} ${{ inputs.experiment || '' }}
 on:
   push:
     branches: [main]
@@ -20,6 +21,15 @@ on:
         type: choice
         options: [all, slow, instant]
         default: all
+      shards:
+        description: CI shards (workers remain 4 per shard)
+        type: choice
+        options: ['1', '2', '4']
+        default: '2'
+      experiment:
+        description: Optional label for comparing executions
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -34,6 +44,7 @@ jobs:
       e2e_ref: ${{ github.sha }}
       mode: parallel
       workers: 4
+      shards: ${{ fromJSON(inputs.shards || '2') }}
       workload: ${{ inputs.workload || 'all' }}
     secrets:
       REPOS_READ_TOKEN: ${{ secrets.REPOS_READ_TOKEN }}

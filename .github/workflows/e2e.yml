@@ -17,6 +17,9 @@ on:
       workers:
         type: number
         default: 4
+      shards:
+        type: number
+        default: 2
       test:
         type: string
         default: ''
@@ -32,43 +35,61 @@ on:
 permissions:
   contents: read
 jobs:
-  e2e:
+  plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.options.outputs.matrix }}
+      shards: ${{ steps.options.outputs.shards }}
+      workers: ${{ steps.options.outputs.workers }}
+      ui: ${{ steps.options.outputs.ui }}
+      api: ${{ steps.options.outputs.api }}
+      e2e: ${{ steps.options.outputs.e2e }}
     steps:
-      - name: Validate execution options before checkout and installation
+      - name: Checkout shard planner
+        uses: actions/checkout@v6
+        with:
+          repository: mergelog/connection-e2e-test
+          ref: ${{ inputs.e2e_ref }}
+          path: connection-e2e-test
+          token: ${{ secrets.REPOS_READ_TOKEN || github.token }}
+          persist-credentials: false
+      - name: Validate options and pin all source refs before creating shards
         id: options
         env:
+          GH_TOKEN: ${{ secrets.REPOS_READ_TOKEN || github.token }}
+          E2E_UI_REF: ${{ inputs.ui_ref }}
+          E2E_API_REF: ${{ inputs.api_ref }}
+          E2E_E2E_REF: ${{ inputs.e2e_ref }}
           E2E_MODE: ${{ inputs.mode }}
           E2E_WORKERS: ${{ inputs.workers }}
+          E2E_SHARDS: ${{ inputs.shards }}
           E2E_TEST: ${{ inputs.test }}
           E2E_WORKLOAD: ${{ inputs.workload }}
           E2E_CASE_TIMEOUT: ${{ inputs.case_timeout }}
-        shell: python
-        run: |
-          import math, os, re
-          mode, test = os.environ['E2E_MODE'], os.environ['E2E_TEST']
-          workers = float(os.environ['E2E_WORKERS'])
-          case_timeout = float(os.environ['E2E_CASE_TIMEOUT'])
-          if os.environ['E2E_WORKLOAD'] not in ['all', 'slow', 'instant']:
-              raise SystemExit('invalid workload')
-          if not math.isfinite(case_timeout) or case_timeout <= 0:
-              raise SystemExit('case_timeout must be finite and positive')
-          if not math.isfinite(workers) or not workers.is_integer() or workers < 1:
-              raise SystemExit('workers must be a finite positive integer')
-          if mode not in ['parallel', 'serial', 'individual']:
-              raise SystemExit('invalid E2E mode')
-          if mode == 'individual' and not test:
-              raise SystemExit('individual mode requires a test node ID')
-          if test and not re.fullmatch(r'tests/[A-Za-z0-9_/-]+\.py::[A-Za-z0-9_]+(?:\[[^\]\r\n]+\])?', test):
-              raise SystemExit('test must be a node ID under tests/')
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write(f'workers={int(workers)}\n')
+        run: python connection-e2e-test/scripts/sharding.py plan
+      - name: Upload immutable execution plan
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: shard-plan.json
+          if-no-files-found: error
+          retention-days: 14
+  e2e:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: shard ${{ matrix.shard }}/${{ needs.plan.outputs.shards }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
       - name: Checkout UI
         uses: actions/checkout@v6
         with:
           repository: mergelog/connection-e2e-angular
-          ref: ${{ inputs.ui_ref }}
+          ref: ${{ needs.plan.outputs.ui }}
           path: connection-e2e-angular
           token: ${{ secrets.REPOS_READ_TOKEN || github.token }}
           persist-credentials: false
@@ -76,7 +97,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: mergelog/connection-e2e-python
-          ref: ${{ inputs.api_ref }}
+          ref: ${{ needs.plan.outputs.api }}
           path: connection-e2e-python
           token: ${{ secrets.REPOS_READ_TOKEN || github.token }}
           persist-credentials: false
@@ -84,7 +105,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: mergelog/connection-e2e-test
-          ref: ${{ inputs.e2e_ref }}
+          ref: ${{ needs.plan.outputs.e2e }}
           path: connection-e2e-test
           token: ${{ secrets.REPOS_READ_TOKEN || github.token }}
           persist-credentials: false
@@ -123,11 +144,13 @@ jobs:
       - name: Run isolated full stack E2E
         env:
           E2E_MODE: ${{ inputs.mode }}
-          E2E_WORKERS: ${{ steps.options.outputs.workers }}
+          E2E_WORKERS: ${{ needs.plan.outputs.workers }}
+          E2E_SHARD_INDEX: ${{ matrix.shard }}
+          E2E_SHARD_TOTAL: ${{ needs.plan.outputs.shards }}
           E2E_TEST: ${{ inputs.test }}
           E2E_WORKLOAD: ${{ inputs.workload }}
           E2E_CASE_TIMEOUT: ${{ inputs.case_timeout }}
-        run: python connection-e2e-test/scripts/run.py --skip-install --mode "$E2E_MODE" --workers "$E2E_WORKERS" --test "$E2E_TEST" --workload "$E2E_WORKLOAD" --case-timeout "$E2E_CASE_TIMEOUT"
+        run: python connection-e2e-test/scripts/run.py --skip-install --mode "$E2E_MODE" --workers "$E2E_WORKERS" --test "$E2E_TEST" --workload "$E2E_WORKLOAD" --case-timeout "$E2E_CASE_TIMEOUT" --shard-index "$E2E_SHARD_INDEX" --shard-total "$E2E_SHARD_TOTAL"
       - name: Record tested commits
         if: always()
         shell: python
@@ -147,6 +170,7 @@ jobs:
               if timing.exists():
                   data = json.loads(timing.read_text())
                   summary.write(f"- Mode: {data['mode']}, workers: {data['workers']}\n")
+                  summary.write(f"- Shard: {data['shard_index']}/{data['shard_total']}\n")
                   summary.write(f"- Workload: {data.get('workload', 'all')}, case deadline: {data.get('case_timeout', 'unspecified')}s\n")
                   summary.write(f"- Runner total (including cleanup): {data['total_seconds']:.3f}s\n")
                   summary.write('\n| Stage | Seconds |\n| --- | ---: |\n')
@@ -157,7 +181,59 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          name: e2e-${{ github.run_id }}-${{ github.run_attempt }}-shard-${{ matrix.shard }}
           path: connection-e2e-test/artifacts/
-          if-no-files-found: warn
+          if-no-files-found: error
+          retention-days: 14
+  acceptance:
+    name: Verify all shards
+    needs: [plan, e2e]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout evidence validator
+        uses: actions/checkout@v6
+        with:
+          repository: mergelog/connection-e2e-test
+          ref: ${{ needs.plan.outputs.e2e }}
+          path: connection-e2e-test
+          token: ${{ secrets.REPOS_READ_TOKEN || github.token }}
+          persist-credentials: false
+      - name: Download execution plan
+        uses: actions/download-artifact@v8
+        with:
+          name: e2e-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: plan
+      - name: Download every shard separately
+        if: always()
+        uses: actions/download-artifact@v8
+        with:
+          pattern: e2e-${{ github.run_id }}-${{ github.run_attempt }}-shard-*
+          path: shard-results
+      - name: Require exact case coverage and successful phases, isolation and cleanup
+        if: always()
+        env:
+          MATRIX_RESULT: ${{ needs.e2e.result }}
+        run: |
+          python connection-e2e-test/scripts/sharding.py aggregate --root shard-results --plan plan/shard-plan.json --output aggregate/shard-summary.json
+          test "$MATRIX_RESULT" = success
+      - name: Summarize all shards
+        if: always()
+        shell: python
+        run: |
+          import json, os, pathlib
+          path = pathlib.Path('aggregate/shard-summary.json')
+          if path.exists():
+              data = json.loads(path.read_text())
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as output:
+                  output.write('### All shard acceptance\n\n')
+                  output.write('```json\n' + json.dumps({key: value for key, value in data.items() if key not in ['results', 'case_ids']}, indent=2) + '\n```\n')
+      - name: Upload aggregate acceptance
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-acceptance-${{ github.run_id }}-${{ github.run_attempt }}
+          path: aggregate/
+          if-no-files-found: error
           retention-days: 14

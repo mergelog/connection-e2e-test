@@ -23,6 +23,7 @@ from urllib.request import urlopen
 from uuid import uuid4
 
 from provenance import snapshot
+from sharding import validate_cases
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -199,6 +200,9 @@ def main():
                         help='Rerun cached failures; fail before starting the stack if none exist')
     parser.add_argument('--fail-fast', action='store_true', help='Stop scheduling after the first failure')
     parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--shard-index', type=int, default=1)
+    parser.add_argument('--shard-total', type=int, default=1,
+                        help='Number of CI shards; local execution defaults to the full suite')
     parser.add_argument('--workload', choices=['all', 'slow', 'instant'], default='all',
                         help='Select a workload; all remains the full acceptance suite')
     parser.add_argument('--case-timeout', type=float, default=30,
@@ -220,6 +224,10 @@ def main():
         parser.error('--test and --last-failed cannot be combined')
     if args.workers < 1:
         parser.error('--workers must be positive')
+    if not 1 <= args.shard_index <= args.shard_total <= 16:
+        parser.error('require 1 <= shard-index <= shard-total <= 16')
+    if args.shard_total > 1 and (args.mode != 'parallel' or args.test or args.last_failed):
+        parser.error('multiple shards require parallel full/workload selection')
     if any(not math.isfinite(value) or value <= 0 for value in
            [args.command_timeout, args.test_timeout, args.startup_timeout, args.case_timeout]):
         parser.error('timeouts must be finite and positive')
@@ -241,13 +249,15 @@ def execute(args, ui, api, start, preflight_seconds):
     artifacts.mkdir(parents=True, exist_ok=True)
     for name in ['junit.xml', 'isolation.json', 'timings.json', 'versions.json',
                  'ui.log', 'api.log', 'external.log', 'postgres.log', 'install.log', 'ui_build.log',
-                 'collection.log', 'pytest.log', 'case-results.json', 'case-events.jsonl']:
+                 'collection.log', 'pytest.log', 'case-results.json', 'case-events.jsonl',
+                 'shard-manifest.json']:
         (artifacts / name).unlink(missing_ok=True)
     shutil.rmtree(artifacts / 'playwright', ignore_errors=True)
     timing = {'schema_version': 2, 'started_at': datetime.now(timezone.utc).isoformat(), 'mode': args.mode,
               'workers': args.workers if args.mode == 'parallel' else 1,
               'selection': selection_args(args), 'fail_fast': args.fail_fast,
               'workload': args.workload, 'case_timeout': args.case_timeout,
+              'shard_index': args.shard_index, 'shard_total': args.shard_total,
               'stages': {'preflight': preflight_seconds}}
 
     @contextmanager
@@ -344,10 +354,12 @@ def execute(args, ui, api, start, preflight_seconds):
             with stage('install'):
                 run_command([sys.executable, str(ROOT / 'scripts/install.py'),
                              '--ui-dir', str(ui), '--api-dir', str(api)], ROOT, 'install')
-        if args.test or args.last_failed or args.workload != 'all':
-            with stage('collection'):
-                run_command([sys.executable, '-m', 'pytest', '--collect-only', '-q',
-                             *selection_args(args)], ROOT, 'collection')
+        shard_options = ['-p', 'scripts.shard_plugin', '--shard-index', str(args.shard_index),
+                         '--shard-total', str(args.shard_total), '--shard-manifest',
+                         str(artifacts / 'shard-manifest.json')]
+        with stage('collection'):
+            run_command([sys.executable, '-m', 'pytest', '--collect-only', '-q', '-n', '0',
+                         *shard_options, *selection_args(args)], ROOT, 'collection')
         with ThreadPoolExecutor(max_workers=2) as executor:
             database = executor.submit(start_db)
             try:
@@ -387,7 +399,7 @@ def execute(args, ui, api, start, preflight_seconds):
             command += ['-n', str(args.workers), '--dist', 'worksteal']
         else:
             command += ['-n', '0']
-        command += selection_args(args)
+        command += [*shard_options, *selection_args(args)]
         if args.fail_fast:
             command.append('--maxfail=1')
         with stage('tests'):
@@ -401,6 +413,9 @@ def execute(args, ui, api, start, preflight_seconds):
             output_threads.append(reader)
             reader.start()
             code = wait_process(test_process, args.test_timeout)
+        if code == 0:
+            with stage('shard_validation'):
+                validate_cases(artifacts, json.loads((artifacts / 'shard-manifest.json').read_text()))
         with stage('isolation'):
             import psycopg
             from psycopg import sql
